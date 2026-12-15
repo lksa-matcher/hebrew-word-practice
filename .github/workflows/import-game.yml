@@ -1,0 +1,44 @@
+name: Import verified speaking game
+on:
+  workflow_dispatch:
+    inputs:
+      preview_slug:
+        description: Temporary preview site slug (without .ship.place)
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PREVIEW_SLUG: ${{ inputs.preview_slug }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify preview bytes and commit game files
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PREVIEW_SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)+$ ]]
+          printf '%s' "$PREVIEW_SLUG" | sha256sum -c <(printf '%s  -\n' a789e51b0553ad89f42cd86ecc18d7ec724fc685f732f5d197917103800282ef)
+          [[ "$GITHUB_REF_NAME" == main ]]
+          git clone --depth 1 --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" game
+          cd game
+          base="https://${PREVIEW_SLUG}.ship.place"
+          curl --fail --silent --show-error --proto '=https' --max-time 90 "$base/" -o index.html
+          for name in CREDITS.txt robots.txt; do
+            curl --fail --silent --show-error --proto '=https' --max-time 30 "$base/$name" -o "$name"
+          done
+          sha256sum --check <<'CHECKSUMS'
+          9c2bb3a6633648de43e2d2f97b415bd37439525987aa0da413b91dd24d2340a8  index.html
+          a540c46a2fdec125ec7ea40144a4db2e267ff15e56400e78190ca36b7ec97cd8  CREDITS.txt
+          331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1  robots.txt
+          CHECKSUMS
+          printf '# Serve the static files as written.\n' > .nojekyll
+          git add -- index.html CREDITS.txt robots.txt .nojekyll
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified Hebrew speaking game build'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          printf '::add-mask::%s\n' "$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git push origin HEAD:refs/heads/main
