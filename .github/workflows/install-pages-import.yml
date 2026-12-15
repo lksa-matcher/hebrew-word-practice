@@ -10,14 +10,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Apply and verify the staged change to index.html only
+      - name: Stage verified patch chunk 1
         shell: bash
         run: |
-          set -euo pipefail
-          [[ "$GITHUB_REF_NAME" == main ]]
-          git clone --depth 1 --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" game
-          cd game
-          printf '%s  index.html\n' 9c2bb3a6633648de43e2d2f97b415bd37439525987aa0da413b91dd24d2340a8 | sha256sum -c -
           cat > "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           diff --git a/index.html b/index.html
           index 528837ef0027b73923cf69cfffab7299d3d5f626..7dba3a972f151cf5a06975256a720ab743308082 100755
@@ -244,6 +239,11 @@ jobs:
           z<Lu%GtTRDQ2SvL@soCe<$1=nG3p?QRK|N^?%4Sswj}d0|=;&vNr{nL-+1i@!bhbn^
           z>=I=U`9!;2U5=a_+LzM@h@#zg6$2%wogx=&K%*)9jGy}D?_dj-21LQl1sB)+o-V|k
           zeml@yL8?+c;)v?Udwr!7*;Oks6E2FFRQC|E>cWde^!d9*hgoblpVIC~z>E}5c}e>v
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 2
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           zec_N(N&EwBJ?fKF0lJB@?ZZn>8+9K<$UdiT_(RNCvf`q#=~gkkhc6!vV^eYde9!#n
           z`FzB<a6tBv25h`>#0FXWaE6)emYsx{KD$3D2-ggE6Zy1kLLG86K9QzUjZX;G-t59d
           zmW>TCjm0*n^{%f*mbxR=%IC%Ms7mbzddspcs;-v>&5?#z<I#8EaKzu=V%nugEzVA0
@@ -467,6 +467,11 @@ jobs:
           z2bV9B!nXu;w?)$<%DaJnaa)2b-Xq0rp}FH@>xMny!VTHGNMEw<$_?3$(NWor{RWZW
           zTG`rIy4T|Ajtld4M16cCh3vl6+;AdWR_1lt;x2SmKid3kf!g4R+PDex@fpN@mZk!l
           zEjd~ov19IZ^PHf|W|w7oGdmFEqJ`#tR+WWabEvsa#Bm)I^U?HH=;j3eSWX}Vww908
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 3
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           zWz^58#g@ub&9=y{(}rXS2Iy2RJBYHNpi4CityV%e)<KbuZHC>hL&btEvw6{v+tVaF
           zZuxge6FokH(^0z{=63jf<lur~7r4HNPX0$8+-HuMRI#ATj^~eWHp+2iYe~7{EOVoW
           z6VrZQROEE?ncflPWA2{L5=itB72Cpc3|)Oa&;xuJ_@?lj<H<2`-6j{hW36KrCzdWg
@@ -690,6 +695,11 @@ jobs:
           zv>c^&BF+G4=+P=XZvaPS^#3)|HFW+kFTr_9&b{wjoiM6i-u+pE(?y`~^J^2v`xkY!
           zoB2o7z3UQ2=h~w+o>2~daHzM{uO|}IGoY?vq-u=`bpvp4TftZj+hfJC`+BDkv4A?u
           zP&t<j%TNs$4wb40krytJnG*2PgTt(8?F4OE#LO5LQ9Ypi8$diS(}S6-M|N1xEIYj(
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 4
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           z*?f-=7f!8$3^ptjq!*#N5_Ddpj%tMeG|0bfU8bzEUM_`3DPc+L(-9X3>4<!#n%bB!
           zzE9V5ZA#$JEURuyFcRuByp2M(cGI=51Fs(j`sWAW;MJdaTx$e!YqunfNKui0K;v{s
           zJ+X~7W+gc6*Zm^IU&cr68BM?@Zl%$S=AmFPQCRoOb@OPWY9pq&F5exjt=6;={#uly
@@ -915,6 +925,11 @@ jobs:
           zoEoermR@zupoMNpC_}U4rm6}3)ygDE7j-YHt%S&0y>qQVuR*F~$(Zpzl;l57(cp_1
           zTspS@99sO<ZrX+M5mTQa#BUCJ8xhBa9(Cj(ySjg>4`dzkGhZxJJBFmmbLt52$dyHE
           zRqw$2g3&RzVK`=d={ktTW1}(S!KEFk%5(i`8nRghDBF7VL7uzVrjwG^Ar7t?6E%OE
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 5
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           z`U9|LeH&}O88w5aqm0u0>UT^X9FG}KAaPe-K>5FvU4p-#L6NcIq-I&2S(Q?amk8a`
           ziE_f$LPWz?ETb3H!=Sv-lgirkHf_VgdNi(i4tvU;Q&Y3ZD@^nIfb}KWu=><xI!ist
           z=RdM>_@+B#(4A9%25w$VV^-0aS+xzMySMeX(4w=pk};rJpz=)oBFgG`f4Tp#`Xoqa
@@ -1138,6 +1153,11 @@ jobs:
           zU%Q$B<Fy+K6B6o@btj~mRb?-ueO6yFFBvD!z|-xwTup&h!EC<|xNdW+bK>4PeOXt~
           zb6iwk1LJN;;qrS}KNrdA-!3zuF23B}uzC|Pxpc4|dM>}X<e;r~&>9K}rIkejO}pjp
           zX1{ysF+1t5Efd?D*-IGx6k>GEy^R>}Dq(*^^c6dy@M++$7IQy<wB}KD?o~ZTVo?`*
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 6
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           zQeShc`W9cET>7{3)v^q<sxjc&RXw(fNJy~U>|tJ1ufgB9oGSBW`}L@Y@w4iR{Vs|`
           zCfYttz>9`Es~8pKvVEc_F?2uh8Vria?k-?0E&8UvW6j^rwVlYy&V2=T38PXH+0_of
           z$@~iJ^~Aa!>~hp4USRVTschp{1LmjU(`iI)j&MeJ^MoZ-Z0_HP{?-!X+}!hC-@|pE
@@ -1361,6 +1381,11 @@ jobs:
           zG?}rKF6Yv%m&hd!*4_Ya@>~#8G(J0o)sft8foX{}RpWv%lUR%A8mjzX6a$JwY6`gV
           zG#T^8UbX_6C+B6$Q?u}GSI#n>B;8`Apv7i)gLlNBL+Y}*wodgcDyYT#V|Nx!+rkRH
           zO~cuB9sY~eyl?7jXNLArw&>}war4~PFm`^{256?m_MBB|o(oRrBCN~F$3o^t;K_iU
+          THE_GAME_PATCH
+      - name: Stage verified patch chunk 7
+        shell: bash
+        run: |
+          cat >> "$RUNNER_TEMP/hebrew-migration.patch" <<'THE_GAME_PATCH'
           zbB~p^U;Xo!FbLT{sP);smTAkl1=}omoHKD2y%?N%Y>$ZXWJ@M{?ytkfVsS#7_#0VU
           zd)0lwU5@dHdagx?UhRI;)vH7<!a>LX0G8tg)BU#?^)R}Vzye3}q<QPI`ZU2yD+WdC
           z@Yr|nBD1ObFN@71=<*33O6Swm=1JtZ?-ANLp9T{eR|~!(A(~C7P3<F8x8%6FD4<uH
@@ -1561,6 +1586,14 @@ jobs:
           dyz>|&@!@KSlOw}+C})`08Hwy0M7%cle**pagPs5Y
           
           THE_GAME_PATCH
+      - name: Apply and verify the staged change to index.html only
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" == main ]]
+          git clone --depth 1 --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" game
+          cd game
+          printf '%s  index.html\n' 9c2bb3a6633648de43e2d2f97b415bd37439525987aa0da413b91dd24d2340a8 | sha256sum -c -
           git apply --check "$RUNNER_TEMP/hebrew-migration.patch"
           git apply "$RUNNER_TEMP/hebrew-migration.patch"
           [[ $(git diff --name-only) == index.html ]]
