@@ -12,11 +12,11 @@ no audio or progress ever leaves the browser. Microphone needs HTTPS.
 
 ## Runtime dependency
 On first use the page downloads the 72 MB speech model (4 files) from
-huggingface.co (`ivrit-ai/zipformer2-66m-streaming-he`, Apache-2.0) and caches
+huggingface.co (`ivrit-ai/zipformer2-66m-streaming-he`, CC BY 4.0) and caches
 them in the browser. If permanence beyond Hugging Face availability is wanted,
 vendor the 4 files into the repo and point the worker's `loadChecked` at
 same-origin paths (one-line change; CSP then drops the huggingface.co exception).
 
 ## Credits / licenses
 - Hebrew word recordings: Lingua Libre via Wikimedia Commons (see CREDITS.txt, CC BY-SA).
-- Speech model: ivrit.ai, Apache-2.0. sherpa-onnx, Apache-2.0.
+- Speech model: Yakov Kolani, mirrored by ivrit.ai, CC BY 4.0. sherpa-onnx, Apache-2.0.
