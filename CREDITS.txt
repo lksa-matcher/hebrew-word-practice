@@ -271,3 +271,10 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Additional public Hebrew audio for the picnic letter trails
+Speaker and recorder: Buffer, Lingua Libre, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Each credited WAV is converted to mono 16 kHz; terms retained for the recordings.
+לחם: https://commons.wikimedia.org/wiki/File:LL-Q9288_%28heb%29-Buffer-%D7%9C%D7%97%D7%9D.wav
+בננה: https://commons.wikimedia.org/wiki/File:LL-Q9288_%28heb%29-Buffer-%D7%91%D7%A0%D7%A0%D7%94.wav
+תפוז: https://commons.wikimedia.org/wiki/File:LL-Q9288_%28heb%29-Buffer-%D7%AA%D7%A4%D7%95%D7%96.wav
