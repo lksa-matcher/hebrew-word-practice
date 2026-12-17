@@ -279,7 +279,7 @@ Speaker and recorder: Buffer, Lingua Libre, CC BY-SA 4.0 https://creativecommons
 בננה: https://commons.wikimedia.org/wiki/File:LL-Q9288_%28heb%29-Buffer-%D7%91%D7%A0%D7%A0%D7%94.wav
 תפוז: https://commons.wikimedia.org/wiki/File:LL-Q9288_%28heb%29-Buffer-%D7%AA%D7%A4%D7%95%D7%96.wav
 
-Letter workshop: Hebrew glyph shapes and embedded Bold font subset from Noto Sans Hebrew by Google, SIL Open Font License 1.1. The thin decorative edges do not change the font outlines. The two word clips for דָּג and רַכֶּבֶת are the same recordings as in the main game.
+Letter workshop: Hebrew glyph shapes and embedded Regular font subset from Noto Sans Hebrew by Google, SIL Open Font License 1.1. Snack icons are decorative and separate from the letter outlines. The two word clips for דָּג and רַכֶּבֶת are the same recordings as in the main game.
 https://github.com/notofonts/hebrew
 
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
