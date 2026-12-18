@@ -282,6 +282,8 @@ Speaker and recorder: Buffer, Lingua Libre, CC BY-SA 4.0 https://creativecommons
 Letter workshop: Hebrew glyph shapes and embedded Regular font subset from Noto Sans Hebrew by Google, SIL Open Font License 1.1. Snack icons are decorative and separate from the letter outlines. The two word clips for דָּג and רַכֶּבֶת are the same recordings as in the main game.
 https://github.com/notofonts/hebrew
 
+Letter tracing mini-game: embedded Noto Sans Hebrew Regular subset and outlines under the same license; the two word clips are unchanged from the main game.
+
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Noto
 Upstream-Contact: https://github.com/googlei18n/noto-fonts/issues
