@@ -1,0 +1,331 @@
+.hlg-center { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.hlg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; margin: 16px 0; }
+.hlg-tile {
+    font-family: 'Noto Sans Hebrew', 'Segoe UI', sans-serif;
+    font-size: 34px; line-height: 1.2; padding: 18px 8px;
+    background: var(--ds-sand, #f6f4ee); border: 2px solid transparent; border-radius: 14px;
+    cursor: pointer; color: inherit;
+}
+.hlg-tile:hover { border-color: #0e7c7b33; }
+.hlg-tile-big { font-size: 96px; padding: 28px 44px; background: #fff; border: 2px solid #e7e2d6; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.hlg-right { border-color: #0e7c7b; background: #e6f4f3; }
+.hlg-wrong { border-color: #c0392b; background: #fbeae8; }
+.hlg-nav {
+    font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid #e7e2d6; background: transparent; cursor: pointer; color: inherit;
+}
+.hlg-nav-on { background: #0e7c7b; border-color: #0e7c7b; color: #fff; }
+.hlg-pair {
+    font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 14px 6px; border-radius: 14px; border: 2px solid #e7e2d6; background: #fff; cursor: pointer;
+}
+.hlg-pair-glyphs { font-size: 40px; }
+.hlg-pair-label { font-size: 12px; opacity: 0.7; }
+.hlg-open { border-color: #0e7c7b; background: #e6f4f3; }
+.file-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.hlg-latin { font-family: inherit; font-size: 24px; direction: ltr; }
+
+.hlg-pic { font-size: 2.2rem; line-height: 1.2; }
+.hlg-pic-inline { font-size: 1.3rem; }
+.hlg-progress { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+.hlg-dot { width: 9px; height: 9px; border-radius: 50%; background: #d8cfc4; display: inline-block; }
+.hlg-dot-now { background: #8a6f4d; }
+.hlg-dot-done { background: #7fa67a; }
+
+.hlg-sound { position: fixed; bottom: 14px; right: 14px; font-size: 1.6rem; background: #fff; border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.hlg-sound-err { margin: 8px auto; max-width: 560px; padding: 10px 14px; border: 1px solid #c96; border-radius: 10px; background: #fdf3e7; font-size: .92rem; line-height: 1.45; }
+
+.hlg-path { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.hlg-node { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #e0d8ce; border-radius: 14px; background: #fff; cursor: pointer; text-align: left; }
+.hlg-node:disabled { cursor: default; }
+.hlg-node-emoji { font-size: 1.7rem; }
+.hlg-node-name { font-weight: 600; }
+.hlg-node-sub { margin-left: auto; font-size: .82rem; color: #8a8177; }
+.hlg-locked { opacity: .45; background: #f4f1ec; }
+.hlg-done { border-color: #7fa67a; background: #f4faf3; }
+
+.hlg-garden { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 14px 6px; }
+.hlg-plant { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px; border: 1px solid #e0d8ce; border-radius: 14px; background: #fdfbf7; cursor: pointer; min-width: 72px; opacity: .75; }
+.hlg-plant-emoji { font-size: 1.9rem; }
+.hlg-plant-he { font-size: 1.05rem; font-weight: 600; }
+.hlg-bloom { opacity: 1; border-color: #7fa67a; background: #f4faf3; box-shadow: 0 1px 6px rgba(127,166,122,.25); }
+
+.hlg-pick-sub { display: block; font-size: .8rem; font-weight: 400; color: #8a8177; margin-top: 4px; }
+.hlg-card { margin: 14px auto; max-width: 560px; padding: 18px; border: 2px solid #d8c9b8; border-radius: 18px; background: #fffaf2; }
+.hlg-card-for { text-align: center; font-weight: 600; margin-bottom: 10px; }
+.hlg-card-words { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 12px; }
+.hlg-card-word { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 14px; border: 1px solid #e0d8ce; border-radius: 12px; background: #fff; font-size: 1.4rem; cursor: pointer; }
+.hlg-card-emoji { font-size: 1.2rem; }
+
+/* Vowel helpers: colour-coded support tint per vowel sound (teach views only; quizzes stay plain) */
+.hlg-vw { border-radius: 6px; padding: 0 2px; }
+.hlg-vw-a { background: #fde7d3; }
+.hlg-vw-i { background: #dbe8fb; }
+.hlg-vw-e { background: #d5efe2; }
+.hlg-vw-o { background: #e8def8; }
+.hlg-vw-u { background: #fadfe9; }
+
+/* Zauberwiese: understanding Hebrew changes the scene */
+.hlg-meadow { position: relative; height: 300px; margin: 14px 0; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(#bfe3f2 0%, #bfe3f2 55%, #a8cf8f 55%, #8fbf76 100%); border: 2px solid #d8c9b8; }
+.hlg-mobj { position: absolute; font-size: 2.6rem; background: none; border: none; cursor: pointer; padding: 4px; line-height: 1; animation: hlg-land .9s ease; }
+.hlg-pond { position: absolute; bottom: 2%; right: 3%; width: 110px; height: 44px; border-radius: 50%; background: #7cc4dd; opacity: .8; }
+.hlg-bubbles { gap: 18px; }
+.hlg-bubble { font: inherit; font-size: 2.6rem; line-height: 1; padding: 16px 20px; border-radius: 999px; border: 2px solid #dbe7ee; background: #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,.10); cursor: pointer; animation: hlg-drift 3.2s ease-in-out infinite; }
+.hlg-bubble:nth-child(2) { animation-delay: .6s; }
+.hlg-bubble:nth-child(3) { animation-delay: 1.1s; }
+.hlg-bubble-wrong { animation: hlg-wiggle .5s ease; border-color: #c0392b; }
+.hlg-fx-sway { animation: hlg-sway 4s ease-in-out infinite; transform-origin: bottom center; }
+.hlg-fx-flutter { animation: hlg-flutter 3s ease-in-out infinite; }
+.hlg-fx-twinkle { animation: hlg-twinkle 2.4s ease-in-out infinite; }
+.hlg-fx-bob { animation: hlg-bob 2.8s ease-in-out infinite; }
+@keyframes hlg-drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes hlg-wiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes hlg-land { 0% { transform: scale(0) translateY(-40px); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes hlg-sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes hlg-flutter { 0%,100% { transform: translate(0,0) rotate(-6deg); } 50% { transform: translate(8px,-10px) rotate(6deg); } }
+@keyframes hlg-twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.85); } }
+@keyframes hlg-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* Journey guidance + quieter parents tab */
+.hlg-next { border-color: #0e7c7b; box-shadow: 0 0 0 3px #0e7c7b22; }
+.hlg-next-badge { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #0e7c7b; color: #fff; font-size: .78rem; font-weight: 600; animation: hlg-pulse 2.2s ease-in-out infinite; }
+@keyframes hlg-pulse { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+.hlg-nav-parents { opacity: .6; border-style: dashed; font-size: 13px; }
+
+/* SegmentLadder: letter-by-letter reading scaffold on teach steps */
+.hlg-ladder { display: flex; gap: 8px; justify-content: center; align-items: stretch; margin: 8px 0 12px; flex-wrap: wrap; }
+.hlg-rung { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 14px; border: 1px solid #e0d8ce; border-radius: 12px; background: #fff; }
+.hlg-rung-he { font-family: 'Noto Sans Hebrew', 'Segoe UI', sans-serif; font-size: 1.9rem; line-height: 1.25; }
+.hlg-rung-key { direction: ltr; font-size: .95rem; font-weight: 600; color: #8a6f4d; }
+
+/* Two-path home: lesson gate + world areas + celebration */
+.hlg-area { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; border: 2px solid #e7e2d6; border-radius: 16px; background: #fff; cursor: pointer; font: inherit; }
+.hlg-area-emoji { font-size: 2rem; }
+.hlg-area-label { font-weight: 600; }
+.hlg-area-hint { font-size: .78rem; color: #8a8177; text-align: center; }
+.hlg-pin { font: inherit; font-size: 1.1rem; padding: 10px 14px; border: 2px solid #d8c9b8; border-radius: 12px; width: 150px; text-align: center; letter-spacing: .2em; }
+.hlg-confetti { font-size: 1.8rem; text-align: center; letter-spacing: .3em; margin: 8px 0; animation: hlg-pop 1.2s ease; }
+@keyframes hlg-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Larger, easier reading for a young reader (Eyal 2026-11-02): bump design-system text inside our card. */
+.file-card .file-p { font-size: 17px; line-height: 1.6; }
+.file-card .file-button { font-size: 16.5px; }
+.file-card .file-group-heading { font-size: 23px; }
+.file-card .file-caption { font-size: 14.5px; }
+.file-card .file-fact { font-size: 15px; }
+.file-card .hlg-nav { font-size: 15px; }
+.file-card .hlg-node-sub { font-size: .95rem; }
+.file-card .hlg-pick-sub { font-size: .92rem; }
+.file-card .hlg-pair-label { font-size: 14px; }
+
+/* ---------- Storybook visual pass (2026-11-02, Eyal: "prettier") ---------- */
+/* Soft sky-to-meadow scene behind everything; card stays readable on top of it. */
+.file-card { background: linear-gradient(#dceffb 0%, #eef7e9 34%, #f6f4ee 60%) !important; }
+
+/* One-screen fit on real computer viewports (1280x720 trial device): the design system's
+   48px section gaps and 36px vertical padding alone ate ~260px. Compact spacing only -
+   no text, Hebrew, or control sizes change. */
+.file-card { gap: 10px !important; padding: 20px 36px !important; }
+.file-card .file-header h1, .file-card .file-title { margin-bottom: 2px !important; line-height: 1.15 !important; }
+@media (max-width: 480px) {
+    .file-card { gap: 12px !important; padding: 18px 18px !important; }
+}
+
+
+/* Journey path: a dotted trail down the left, nodes as round picture badges. */
+.hlg-path { position: relative; padding-left: 6px; }
+.hlg-path::before { content: ''; position: absolute; left: 31px; top: 22px; bottom: 22px; border-left: 3px dashed #c9b99a; }
+.hlg-node { position: relative; border: 2px solid #e0d8ce; box-shadow: 0 2px 8px rgba(120,100,70,.10); }
+.hlg-node-emoji { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
+    background: #fdf3e3; font-size: 1.8rem; flex-shrink: 0; box-shadow: inset 0 0 0 2px #fff; }
+.hlg-done .hlg-node-emoji { background: #dff0da; }
+.hlg-locked .hlg-node-emoji { background: #efece6; }
+.hlg-next .hlg-node-emoji { background: #d9efee; animation: hlg-pulse 2.2s ease-in-out infinite; }
+
+/* World areas: each game gets its own pastel identity, soft shadow, gentle lift. */
+.hlg-area { border: 2px solid #ffffffcc; box-shadow: 0 3px 10px rgba(120,100,70,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.hlg-area:not(.hlg-locked):hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(120,100,70,.18); }
+.hlg-area-garden { background: #eaf6e4; }
+.hlg-area-meadow { background: #e6f2fb; }
+.hlg-area-words { background: #fdf3e0; }
+.hlg-area-letters { background: #f3ecfa; }
+.hlg-area-greetings { background: #fdeef2; }
+.hlg-area-syllables { background: #e7f6f2; }
+.hlg-area-pairs { background: #fff3e2; }
+.hlg-area-memo { background: #f9e8f6; }
+.hlg-area.hlg-locked { background: #f1eee9; box-shadow: none; }
+
+/* Tiles and quizzes: soft depth, playful press feel. */
+.hlg-tile { box-shadow: 0 3px 10px rgba(120,100,70,.10); transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.hlg-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(120,100,70,.16); }
+.hlg-tile-big { border-radius: 22px; }
+.hlg-rung { box-shadow: 0 2px 6px rgba(120,100,70,.08); }
+
+/* Primary actions pick up the journey teal so the next step is always easy to spot. */
+.file-card .file-button[class*="primary"], .file-card .file-button[data-variant="primary"] {
+    background: #0e7c7b; border-color: #0e7c7b; border-radius: 999px; box-shadow: 0 3px 10px rgba(14,124,123,.35); }
+.file-card .file-button { border-radius: 999px; }
+
+/* Group headings get a warm storybook tint. */
+.file-card .file-group-heading { color: #5d4a2f; }
+
+/* Illustrated scene: one storybook world, composed live for each container's real size. */
+.hlg-scene-box { box-sizing: border-box; height: 92px; margin: 2px 0 6px; border-radius: 16px; overflow: hidden; border: 2px solid #ffffffaa; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.hlg-scene { width: 100%; height: 100%; display: block; }
+.hlg-anim-cloud { animation: hlg-drift 6s ease-in-out infinite; }
+.hlg-anim-cloud2 { animation: hlg-drift 7.5s ease-in-out infinite; }
+.hlg-anim-flutter { animation: hlg-flutter 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hlg-anim-sway { animation: hlg-sway 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.hlg-anim-sway2 { animation: hlg-sway 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.hlg-anim-sun { animation: hlg-bob 5s ease-in-out infinite; }
+
+/* Compact lesson chrome: small stop title + exit on one line, activity immediately below. */
+.hlg-lessonbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 2px; }
+.hlg-lessonbar-title { font-size: 15px; font-weight: 600; color: #8a6f4d; }
+
+/* Start action sits directly under the lesson heading, before the trail. */
+.hlg-start-top { margin: 4px 0 8px; }
+
+/* Tighter masthead on small screens so the first action fits the first viewport. */
+@media (max-width: 480px) {
+    .file-card .file-title { font-size: 26px; }
+    .hlg-scene-box { margin: 0 0 4px; }
+}
+
+/* Memo: memory-match cards (freeCodeCamp JS memory-game technique, 2026-12-15) */
+.hlg-memo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.hlg-memo-grid-hard { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 480px) { .hlg-memo-grid-hard { grid-template-columns: repeat(3, 1fr); } }
+.hlg-memo-card { font: inherit; display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 8px 4px;
+    border-radius: 14px; border: 2px solid #e7e2d6; background: linear-gradient(180deg, #fdf2f7, #fbe7f0);
+    cursor: pointer; box-shadow: 0 3px 10px rgba(120,100,70,.10); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.hlg-memo-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(120,100,70,.16); }
+.hlg-memo-back { font-size: 1.8rem; opacity: .8; }
+.hlg-memo-open { background: #fff; border-color: #d8c9b8; }
+.hlg-memo-matched { border-color: #0e7c7b; background: #e6f4f3; cursor: default; }
+.hlg-memo-he { font-family: 'Noto Sans Hebrew', 'Segoe UI', sans-serif; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.hlg-memo-pic { font-size: 1.8rem; line-height: 1.1; display: flex; flex-direction: column; align-items: center; }
+.hlg-rung-btn { font: inherit; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+.hlg-rung-btn:hover { border-color: #0e7c7b55; transform: translateY(-2px); }
+
+/* Respect reduced-motion: no decorative animation or transitions anywhere in our card. */
+@media (prefers-reduced-motion: reduce) {
+    .file-card *, .file-card *::before, .file-card *::after { animation: none !important; transition: none !important; }
+}
+
+/* Zauberwiese liveliness: scene layer, arrival celebration, hop, wanderer, critters. */
+.hlg-meadow-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.hlg-meadow .hlg-mobj, .hlg-meadow .hlg-pond, .hlg-meadow .hlg-critter, .hlg-meadow .hlg-wander, .hlg-meadow .hlg-spark { z-index: 1; }
+.hlg-wander { position: absolute; left: -6%; top: 20%; font-size: 1.5rem; pointer-events: none; animation: hlg-wander 17s linear infinite; }
+@keyframes hlg-wander { 0% { left: -6%; top: 20%; } 28% { top: 10%; } 52% { top: 26%; } 76% { top: 14%; } 100% { left: 104%; top: 20%; } }
+.hlg-critter { position: absolute; font-size: 1.15rem; background: none; border: none; cursor: pointer; padding: 2px; line-height: 1; opacity: .9; }
+.hlg-critter:active { animation: hlg-wiggle .5s ease; }
+.hlg-mobj.hlg-arrive { animation: hlg-arrive 1.15s ease both; }
+.hlg-mobj.hlg-hop { animation: hlg-hop .55s ease; }
+@keyframes hlg-arrive { 0% { transform: scale(0) translateY(-46px) rotate(-14deg); opacity: 0; } 55% { transform: scale(1.35) translateY(4px) rotate(6deg); opacity: 1; } 75% { transform: scale(.92); } 100% { transform: scale(1); } }
+@keyframes hlg-hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px) scale(1.08); } }
+.hlg-spark { position: absolute; font-size: 1rem; pointer-events: none; z-index: 2; animation: hlg-spark 1s ease-out forwards; }
+@keyframes hlg-spark { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--sx), var(--sy)) scale(1.2); opacity: 0; } }
+
+/* Garten: growth stages + tap hop + bloom sparkle. Growth shows practice exposure, never mastery. */
+.hlg-plant { position: relative; }
+.hlg-stage1 .hlg-plant-emoji { font-size: 1.5rem; }
+.hlg-stage2 .hlg-plant-emoji { font-size: 2.2rem; }
+.hlg-bloom .hlg-plant-emoji { font-size: 2.2rem; }
+.hlg-plant-star { position: absolute; top: 2px; right: 4px; font-size: .8rem; animation: hlg-twinkle 2.4s ease-in-out infinite; }
+.hlg-plant.hlg-hop { animation: hlg-hop .55s ease; }
+
+/* ---------- One-screen + active-lesson pass (2026-11-02 trial feedback) ---------- */
+/* Every view must fit one screen on computer and phone: no scrolling, one clear action per page. */
+
+/* Home: a slim but fully-composed scene strip; today's lesson is the one big action. */
+.hlg-today { margin: 0 0 2px; }
+.hlg-today .hlg-center, .hlg-worldmenu .hlg-center { margin: 4px 0; }
+.hlg-home-scene { margin-bottom: 2px; }
+.hlg-worldmenu { margin-top: 6px; }
+
+/* Compact journey trail: small badges in a wrapping row instead of full-width cards. */
+.hlg-path { flex-direction: row; flex-wrap: wrap; gap: 6px; padding-left: 0; }
+.hlg-path::before { content: none; }
+.hlg-node { gap: 6px; padding: 5px 10px; border-radius: 999px; }
+.hlg-node-emoji { width: 28px; height: 28px; font-size: 1.05rem; }
+.hlg-node-sub { display: none; }
+.hlg-next-badge { margin-left: 4px; padding: 1px 7px; animation: none; }
+
+/* Compact world tiles: emoji + short label, hints stay in the area itself. */
+.hlg-area { padding: 9px 4px; gap: 1px; border-radius: 13px; }
+.hlg-area-emoji { font-size: 1.5rem; }
+.hlg-area-hint { display: none; }
+
+/* Lesson: single slim chrome (bar above carries stop + exit); dots + count, no big heading. */
+.hlg-stephead { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 4px; }
+.hlg-stephead .hlg-progress { margin: 0; }
+.hlg-stepcap { font-size: 13px; color: #8a8177; }
+
+/* Lesson meadow strip: the world her actions fill during the lesson. */
+.hlg-lmeadow { position: relative; height: 92px; margin: 2px 0 8px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(#cfeaf6 0%, #cfeaf6 55%, #a8cf8f 55%, #8fbf76 100%); border: 2px solid #ffffffaa; }
+.hlg-lmeadow-big { height: 170px; margin: 4px 0 10px; }
+.hlg-lmeadow-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #5d6b52; opacity: .85; }
+.hlg-lmeadow-item { position: absolute; font-size: 1.7rem; line-height: 1; background: none; border: none; cursor: pointer; padding: 2px; }
+.hlg-lmeadow-big .hlg-lmeadow-item { font-size: 2.2rem; }
+.hlg-lmeadow-mini { text-align: center; font-size: 1.15rem; letter-spacing: .2em; margin: 0 0 4px; opacity: .9; }
+
+/* Tighter activity layout so the primary action is always on screen. */
+.hlg-center { margin: 8px 0; }
+.hlg-grid { margin: 10px 0; gap: 8px; }
+.hlg-tile-big { font-size: 64px; padding: 14px 26px; }
+.hlg-ladder { margin: 4px 0 6px; gap: 6px; }
+.hlg-rung { padding: 6px 10px; }
+.hlg-rung-he { font-size: 1.5rem; }
+.file-card .file-p { margin: 6px 0; }
+.file-card .file-caption { margin: 4px 0; }
+.hlg-confetti { margin: 4px 0; }
+
+/* Short screens (many laptops): shrink a bit more so 700px still fits. */
+@media (max-height: 820px) {
+    .hlg-tile-big { font-size: 54px; padding: 10px 20px; }
+    .hlg-scene-box { height: 56px; }
+    .hlg-lmeadow { height: 78px; }
+    .hlg-lmeadow-big { height: 140px; }
+    .hlg-center { margin: 6px 0; }
+}
+
+/* One step = one stack child: internal rhythm only, no design-system gaps between blocks. */
+.hlg-step { display: flex; flex-direction: column; gap: 4px; }
+.hlg-step .hlg-center { margin: 6px 0; }
+.hlg-step .file-card .file-p, .hlg-step p { margin: 4px 0; }
+
+/* Zauberwiese one-screen fit (desktop trial viewport 768px) */
+.hlg-step .hlg-meadow { height: 220px; margin: 8px 0; }
+.hlg-step .hlg-bubbles { gap: 12px; margin: 6px 0; }
+.hlg-step .hlg-bubble { font-size: 2.2rem; padding: 12px 16px; }
+
+.hlg-lit { outline: 3px solid #f0ad4e; outline-offset: 2px; transform: scale(1.05); }
+
+/* Graphics polish: mouse-hover lift (computer trial), depth on scene inhabitants */
+.hlg-tile { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.hlg-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.10); border-color: #0e7c7b55; }
+.hlg-tile-big { background: linear-gradient(180deg, #ffffff, #fdfbf4); }
+.hlg-bubble { transition: transform .15s ease, box-shadow .15s ease; }
+.hlg-bubble:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.hlg-lmeadow-item { filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); transition: transform .15s ease; }
+button.hlg-lmeadow-item:hover { transform: scale(1.18); }
+.hlg-mobj { filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); transition: transform .15s ease; }
+button.hlg-mobj:hover { transform: scale(1.15); }
+.hlg-node { transition: transform .15s ease, box-shadow .15s ease; }
+.hlg-node:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.hlg-critter { transition: transform .15s ease; }
+.hlg-critter:hover { transform: scale(1.2); }
+
+.hlg-chapter-picker { margin: 10px 0 14px; border: 1px solid #d8c9b8; border-radius: 12px; padding: 8px 12px; background: #fffaf1; }
+.hlg-chapter-picker summary { cursor: pointer; font-weight: 700; padding: 5px 0; }
+.hlg-chapter-picker select { min-height: 36px; max-width: 100%; font: inherit; border: 1px solid #af9f90; border-radius: 7px; background: white; }
+.hlg-memo-help { gap: 8px 12px; }
+.hlg-memo-help [role=status] { font-size: .92rem; }
+.hlg-memo-card:disabled { opacity: 1; cursor: default; transform: none; box-shadow: none; }
+
+.hlg-memo-card { color: #193c2c; }

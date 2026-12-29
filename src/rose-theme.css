@@ -1,0 +1,46 @@
+:root{--forest:#382039;--forest-dark:#281930;--forest-ink:#fff4f5;--gold:#f8bfe0;--muted:#f0d6eb;background:radial-gradient(ellipse at 50% 0,#653457,#281a33 76%);}
+.local-card{border-color:#c6a1b5;background:#fff8f4;color:#351f36;}
+.local-card:has(.adv-hero){background:linear-gradient(160deg,#543450,#38273f 75%);border-color:#986d91;}
+.adv-hero{color:#fff4fa;border-color:#e6bad782;background-image:linear-gradient(180deg,#2b19338c 0%,#301a3912 65%,#23182c51 100%),var(--adv-image);box-shadow:0 16px 30px #22142870,inset 0 0 42px #281a407a;background-position:50% 51%;}
+.adv-hero::after{border-color:#ffdbee66;}
+.adv-kicker,.adv-home-label{color:#ffd1ed;}
+.adv-hero h1{text-shadow:0 2px 16px #23152e,0 1px 2px #23152e;}
+.local-card:has(.adv-hero) .local-primary{background:linear-gradient(#ffe0ee,#e4a0c4);border-color:#ffe3f0;color:#382038;}
+.local-card:has(.adv-hero) .hlg-chapter-picker,.local-card:has(.adv-hero) .local-secondary,.local-card:has(.adv-hero) .local-ghost{background:#65425e;color:#fff2fa;border-color:#bb8eab;}
+.local-card:has(.adv-hero) .hlg-node{background:linear-gradient(160deg,#744b6d,#563751);border-color:#9f7291;box-shadow:0 3px 8px #28152867;}
+.local-card:has(.adv-hero) .hlg-locked{background:#483148;border-color:#825c7d;}
+.local-card:has(.adv-hero) .hlg-next{border-color:#f4badb;box-shadow:0 0 10px #ffd0ee21;}
+.local-card:has(.adv-hero) .hlg-next-badge{background:#ffd1e7;color:#42233c;}
+.local-card:has(.adv-hero) .hlg-node-emoji,.adv-lessonbar-icon{color:#ffd1e9;background:#51334c;border-color:#b586a5;}
+.local-card:has(.adv-hero) .hlg-node-sub,.local-card:has(.adv-hero) .hlg-area-hint{color:#f0d6eb;}
+.local-card:has(.adv-hero) .hlg-area{background:linear-gradient(#70506a,#50364e);border-color:#a981a0;color:#fff7fb;}
+.local-card:has(.adv-hero) .hlg-area-emoji,.local-card:has(.adv-hero) footer a{color:#ffd2ea;}
+.local-card:has(.adv-hero) .hlg-nav-parents{color:#f1deee;border-color:#ac84a2;}
+.local-card:has(.adv-hero) footer{border-color:#936c8b;}
+.local-primary{background:linear-gradient(#85466f,#663652);color:#fff7fb;border-color:#965d81;}
+.local-secondary{background:#f4e3ef;color:#492d45;border-color:#aa85a1;}
+.local-ghost{color:#553653;border-color:#bc9ab1;}
+.local-caption,.local-header p,.hlg-lessonbar-title{color:#644760;}
+.hlg-speak{background:#faedf4;border-color:#c28dab;}
+.hlg-speak-msg[data-tone=pass]{color:#225f46;}
+.hlg-sound{background:#694761;border-color:#b68ba9;color:#ffe3f3;}
+.adv-memo{background:radial-gradient(ellipse at center 0,#7a516f,#422c48 67%);border-color:#ad83a6;}
+.adv-memo .local-caption{color:#f3deed;}
+.adv-memo .hlg-memo-card{color:#ffcee7;border-color:#bb8eac;background:linear-gradient(145deg,#835577,#513651);box-shadow:inset 0 0 0 3px #6a4766,inset 0 0 0 4px #cb9eb779,0 5px 8px #2f133988;}
+.adv-memo .hlg-memo-open{color:#522848;border-color:#f3aacd;background:linear-gradient(150deg,#fff5f7,#efc4d9);box-shadow:inset 0 0 0 3px #fff6,0 4px 7px #31143766;}
+.adv-memo .hlg-memo-matched{color:#4e3159;border-color:#c9adf4;background:linear-gradient(150deg,#f6eafd,#dfc4eb);}
+.adv-memo .hlg-memo-help .local-btn,.adv-memo .local-primary{background:#f6c4df;color:#41243f;border-color:#fce3f1;}
+.adv-memo .hlg-memo-help .local-btn:disabled{color:#f4dfef;background:#694863;border-color:#c798b7;}
+.adv-memo .hlg-memo-pic .word-art{width:clamp(50px,14vw,85px);height:clamp(50px,14vw,85px);filter:none;}
+.adv-memo .hlg-memo-card:has(.word-art){padding:3px;}
+.word-art{width:1.35em;height:1.35em;vertical-align:-.23em;object-fit:contain;border-radius:19%;}
+.hlg-tile.hlg-pic .word-art{width:clamp(50px,13vw,88px);height:clamp(50px,13vw,88px);vertical-align:middle;}
+.hlg-tile.hlg-pic:has(.word-art){padding:7px 4px;}
+.hlg-bubble .word-art{width:1.55em;height:1.55em;}
+:where(.hlg-area,.hlg-memo-card,.hlg-nav,.hlg-chapter-picker summary,.hlg-chapter-picker select):focus-visible{outline-color:#ffa3d5;}
+@media(max-width:540px){.adv-hero{background-position:45% 50%;}}
+@media(max-width:540px){
+ .hlg-grid:has(>.hlg-pic:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));}
+ .hlg-tile.hlg-pic .word-art{width:clamp(58px,18vw,83px);height:clamp(58px,18vw,83px);}
+ .adv-memo .hlg-memo-pic .word-art{width:clamp(48px,15.5vw,61px);height:clamp(48px,15.5vw,61px);}
+}

@@ -1,0 +1,15 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const dir = mkdtempSync(join(tmpdir(), 'i18n-'));
+const bundle = join(dir, 'de.mjs');
+writeFileSync(bundle, execFileSync('/tmp/hebrew-game-build/node_modules/.bin/esbuild', ['src/i18n/de.ts', '--format=esm'], { encoding: 'utf8' }));
+const { de } = await import(bundle);
+const enSrc = execFileSync('/tmp/hebrew-game-build/node_modules/.bin/esbuild', ['src/i18n/en.ts', '--format=esm'], { encoding: 'utf8' });
+const en = (await import('data:text/javascript;base64,' + Buffer.from(enSrc).toString('base64'))).en;
+const dk = Object.keys(de), ek = Object.keys(en);
+const missing = dk.filter((k) => !(k in en)), extra = ek.filter((k) => !(k in de));
+const empty = dk.filter((k) => !String(de[k]).trim() || !String(en[k]).trim());
+console.log(JSON.stringify({ deKeys: dk.length, enKeys: ek.length, missing, extra, empty }));
+process.exit(missing.length || extra.length || empty.length ? 1 : 0);
