@@ -16,8 +16,13 @@ export function t(lang: Lang, key: StringKey, vars?: Record<string, string | num
     return s;
 }
 
-export function detectLang(nav = typeof navigator === 'undefined' ? '' : navigator.language): Lang {
-    return nav.toLowerCase().startsWith('en') ? 'en' : 'de';
+// The game, its chapter names and everything a child reads are German, and German
+// is the default on every device. English is a deliberate choice in the parents
+// panel, not something a browser's language setting can switch on by itself.
+export const DEFAULT_LANG: Lang = 'de';
+
+export function detectLang(): Lang {
+    return DEFAULT_LANG;
 }
 
 let current: Lang | null = null;
@@ -28,7 +33,7 @@ function readLang(): Lang {
     try {
         const saved = localStorage.getItem(LANG_KEY);
         if (saved === 'de' || saved === 'en') { current = saved; return saved; }
-    } catch { /* private mode: fall back to the browser language */ }
+    } catch { /* private mode: keep the default */ }
     current = detectLang();
     return current;
 }
