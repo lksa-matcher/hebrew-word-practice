@@ -1,6 +1,6 @@
 import { ImportProgress, ExportProgress } from './progress-transfer';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Caption, Closing, FileButton, FileCard, Group, Header, Paragraph, useLocalState } from './local-ui';
+import { Caption, Closing, FileButton, FileCard, Group, Header, Paragraph } from './local-ui';
 import {Pictogram} from './pictograms';
 import {SpeakGate,CaptureCheck,stopLessonMic} from './speech-lesson';
 import { CLIPS } from './audio';
@@ -10,6 +10,9 @@ import './adventure.css';
 import {AdventureIcon} from './adventure-icons';
 import {WordArt} from './word-art';
 import {PICNIC_BANNER} from './picnic-banner';
+import {deckDue, deckEnq, deckTake, deckTick} from './deck';
+import {useSave} from './save-store';
+import {useLang, t as tr} from './i18n';
 import './rose.css';
 
 // Audio: native-speaker recordings bundled with the app (Wikimedia Commons / Lingua Libre).
@@ -450,30 +453,8 @@ const wordBloomed = (p: Progress, w: Word) => rightOf(p, 'W:' + w.he) + rightOf(
 
 // Adaptive target pick: with practice history, draw from the least-mastered half of the pool
 // and never serve the same target twice in a row. Without history it stays a plain random pick.
-// The deck: a card answered wrong goes back into a queue and becomes due again
-// after two more draws, so it comes back inside the same round instead of
-// disappearing. A round may not close while one of its cards is still due.
-const deckQ: { k: string; n: number }[] = [];
-function deckEnq(k: string) {
-    if (!k) return;
-    const hit = deckQ.find(e => e.k === k);
-    if (hit) { hit.n = 2; return; }
-    deckQ.push({ k, n: 2 });
-}
-function deckDue() { return deckQ.some(e => e.n <= 0); }
-function deckTake<T>(key: (t: T) => string, pool: T[]): T | null {
-    for (let i = deckQ.length - 1; i >= 0; i--) {
-        const e = deckQ[i];
-        if (e.n > 0) continue;
-        const hit = pool.find(t => key(t) === e.k) ?? null;
-        deckQ.splice(i, 1);
-        if (hit) return hit;
-    }
-    return null;
-}
-
 function pickAdaptive<T>(pool: T[], key: (t: T) => string, progress: Progress | undefined, last: string | null): T {
-    for (const e of deckQ) e.n--;
+    deckTick();
     const due = deckTake(key, pool);
     if (due) return due;
     let cand = pool;
@@ -518,16 +499,17 @@ function CorrectionPanel({ picked, correct, explanation, onHear, onRetry, onNext
     picked?: React.ReactNode; correct: React.ReactNode; explanation?: React.ReactNode;
     onHear?: () => void; onRetry?: () => void; onNext?: () => void;
 }) {
+    const [lang] = useLang();
     const wrong = picked !== undefined && picked !== null;
     return <div className="hlg-center hlg-correction" role="status">
-        {wrong && <Paragraph><b>Deine Wahl:</b> {picked}</Paragraph>}
-        {wrong && <Paragraph><b>✓ Richtig ist:</b> {correct}</Paragraph>}
+        {wrong && <Paragraph><b>{tr(lang, 'yourChoice')}</b> {picked}</Paragraph>}
+        {wrong && <Paragraph><b>{tr(lang, 'correctIs')}</b> {correct}</Paragraph>}
         {!wrong && <Paragraph>{correct}</Paragraph>}
         {explanation && <Paragraph>{explanation}</Paragraph>}
         {wrong && onHear && <FileButton variant="secondary" compact onClick={onHear}>Richtiges Wort anhören</FileButton>}
         {wrong && onRetry
-            ? <FileButton onClick={onRetry}>Noch einmal wählen</FileButton>
-            : onNext ? <FileButton variant="primary" onClick={onNext}>Weiter</FileButton> : null}
+            ? <FileButton onClick={onRetry}>{tr(lang, 'tryAgain')}</FileButton>
+            : onNext ? <FileButton variant="primary" onClick={onNext}>{tr(lang, 'next')}</FileButton> : null}
     </div>;
 }
 
@@ -799,7 +781,7 @@ const MEADOW_SLOTS: Record<string, { style: React.CSSProperties; fx: string }> =
 
 function Meadow({ mark, coveredWords }: { mark: Mark; coveredWords: Word[] }) {
     const [mBoxRef, mw, mh] = useBox<HTMLDivElement>();
-    const [placedAll, setPlaced, saved] = useLocalState<string[]>('hebrew-meadow.v1', []);
+    const { meadow: placedAll, setMeadow: setPlaced, saved } = useSave();
     const [round, setRound] = useState<{ target: string; options: string[] } | null>(null);
     const [wrong, setWrong] = useState<string | null>(null);
     const [hard, setHard] = useState(false);
@@ -1751,10 +1733,18 @@ function ParentMicCheck() {
 }
 
 function Parents({ progress, saved }: { progress: Progress; saved: { ready: boolean; message: string } }) {
+    const [lang, setLang] = useLang();
     const entries = Object.entries(progress);
     const practiced = entries.length;
     const bloomed = WORD_LIST.filter(w => wordBloomed(progress, w)).length;
     return <Group label="For parents" heading>
+        <div className="hlg-center hlg-lang">
+            <label htmlFor="hlg-lang">{tr(lang, 'language')}</label>
+            <select id="hlg-lang" value={lang} onChange={e => setLang(e.target.value === 'en' ? 'en' : 'de')}>
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+            </select>
+        </div>
         <Paragraph>In this separate speaking test, the listening round in each guided lesson needs both the correct picture and a recognized spoken word before it can move on. It checks which word the computer heard, not pronunciation quality. Matching goes by sound, not letters: spellings that share the exact pronunciation count (צִפּוֹר = ציפור); a word that sounds different never passes (דָּג ≠ דּוֹג, כלב ≠ כוכב, dag ≠ dak), and short words are strictest. The accepted-spelling list was set word by word for all 29 words. If the mic is blocked or the model needs a first download, the step is not passed. Test progress stays in this browser.</Paragraph>
         <Paragraph>The app has two paths. "Heutige Lektion" is the guided daily lesson on a six-stop journey that introduces all 22 letters, their five end-of-word shapes and 29 first words in a fixed, gentle order. Once all six stops are passed, a seventh stop, "Erste Sätze", opens: it combines those known words into first two-word phrases (Hebrew word order, adjective after the noun), read aloud word by word with the same recordings. One lesson runs about 5 to 8 minutes: something familiar first, then she picks the new letter or word herself from two suggestions, then small listening and reading practice, then a short test, and it always ends on something familiar. The second path, "Meine Welt", is free play she can revisit as often as she likes - but only with content her lessons have already reached: the meadow, the memory game, the letter explorer, the word list, syllables and the card builder all filter themselves to discovered land, so nothing untaught pops up there. Where it fits, she can pick a difficulty herself (two or three clouds on the meadow; only the first three vowels or all learned ones in the syllable mixer).</Paragraph>
         <Paragraph>Use "Anderes Kapitel ausprobieren" to try any chapter without changing the guided path, taking a daily slot or writing practice progress. It still asks for the correct picture and spoken word. In Memo, each card has only a picture, a Hebrew word or a sound. There are two audio hints per board; balloons are never taken away for guesses.</Paragraph>
@@ -1926,15 +1916,15 @@ function lessonStop(progress: Progress, tests: Tests): number {
 }
 
 type AreaId = 'garden' | 'meadow' | 'memo' | 'greetings' | 'letters' | 'pairs' | 'syllables' | 'words';
-const AREAS: { id: AreaId; label: string; emoji: string; hint: string; need: number | null }[] = [
-    { id: 'garden', label: 'Garten', emoji: '🌱', hint: 'deine gesammelten Wörter', need: null },
-    { id: 'meadow', label: 'Zauberwiese', emoji: '🦋', hint: 'hören und einziehen lassen', need: null },
-    { id: 'memo', label: 'Memo', emoji: '🎴', hint: 'Paare finden', need: null },
-    { id: 'words', label: 'Wörter', emoji: '📖', hint: 'alle Wörter hören und üben', need: null },
-    { id: 'letters', label: 'Buchstaben', emoji: 'א', hint: 'anschauen und anhören', need: null },
-    { id: 'greetings', label: 'Karte', emoji: '💌', hint: 'für jemanden zu Hause', need: 0 },
-    { id: 'syllables', label: 'Laute', emoji: '🧩', hint: 'Silben mischen', need: 1 },
-    { id: 'pairs', label: 'Zwillinge', emoji: '👯', hint: 'wer ist wer?', need: 2 },
+const AREAS: { id: AreaId; key: 'gameGarden' | 'gameMeadow' | 'gameMemo' | 'gameWords' | 'gameLetters' | 'gameCards' | 'gameSounds' | 'gameTwins'; label: string; emoji: string; hint: string; need: number | null }[] = [
+    { id: 'garden', key: 'gameGarden', label: 'Garten', emoji: '🌱', hint: 'deine gesammelten Wörter', need: null },
+    { id: 'meadow', key: 'gameMeadow', label: 'Zauberwiese', emoji: '🦋', hint: 'hören und einziehen lassen', need: null },
+    { id: 'memo', key: 'gameMemo', label: 'Memo', emoji: '🎴', hint: 'Paare finden', need: null },
+    { id: 'words', key: 'gameWords', label: 'Wörter', emoji: '📖', hint: 'alle Wörter hören und üben', need: null },
+    { id: 'letters', key: 'gameLetters', label: 'Buchstaben', emoji: 'א', hint: 'anschauen und anhören', need: null },
+    { id: 'greetings', key: 'gameCards', label: 'Karte', emoji: '💌', hint: 'für jemanden zu Hause', need: 0 },
+    { id: 'syllables', key: 'gameSounds', label: 'Laute', emoji: '🧩', hint: 'Silben mischen', need: 1 },
+    { id: 'pairs', key: 'gameTwins', label: 'Zwillinge', emoji: '👯', hint: 'wer ist wer?', need: 2 },
 ];
 
 // ---------- Picknick im Zauberwald ----------
@@ -2075,6 +2065,7 @@ export function Picnic({ onHome }: { onHome: () => void }) {
 }
 
 export function App() {
+    const [lang, setLang] = useLang();
     const [view, setView] = useState<'home' | 'lesson' | 'world' | 'parents' | 'picnic'>('home');
     // Identity of the stop being played is captured at lesson start: passing its test advances `stop`
     // while the close screen is still up, and the close must keep the completed stop's name, not the next one.
@@ -2089,9 +2080,7 @@ export function App() {
     const [quizLetters, setQuizLetters] = useState<Letter[] | null>(null);
     const [audio, setAudio] = useState<AudioStatus>({ state: 'idle' });
     useEffect(() => { onAudioStatus(setAudio); }, []);
-    const [progress, setProgress, saved] = useLocalState<Progress>('hebrew-progress.v1', {});
-    const [tests, setTests] = useLocalState<Tests>('hebrew-tests.v1', {});
-    const [dayRaw, setDay] = useLocalState<DayState>('hebrew-day.v1', { date: '', lessons: 0, extras: 0 });
+    const { progress, tests, day: dayRaw, setProgress, setTests, setDay, saved } = useSave();
     const mark = (key: string, ok: boolean) => {
         if (!saved.ready) return;
         setProgress(p => ({ ...p, [key]: { seen: (p[key]?.seen ?? 0) + 1, right: (p[key]?.right ?? 0) + (ok ? 1 : 0) } }));
@@ -2129,31 +2118,31 @@ export function App() {
 
     return <FileCard>
         {view === 'home' && <>
-            <header className="adv-hero"><p className="adv-kicker"><AdventureIcon name="gem"/> Die Buchstabenreise</p><h1>Hebräisch entdecken</h1></header>
-            <p className="local-preview-note">{import.meta.env.PREVIEW ? "Separate Vorschau. Der Spielstand des normalen Spiels bleibt unverändert." : "Dein Fortschritt bleibt in diesem Browser."}</p>
+            <header className="adv-hero"><p className="adv-kicker"><AdventureIcon name="gem"/> {tr(lang, 'appKicker')}</p><h1>{tr(lang, 'appTitle')}</h1></header>
+            <p className="local-preview-note">{import.meta.env.PREVIEW ? "Separate Vorschau. Der Spielstand des normalen Spiels bleibt unverändert." : tr(lang, 'progressNote')}</p>
         </>}
         {audio.state === 'playing' && <div className="hlg-sound" role="status" aria-label="Ton wird abgespielt"><AdventureIcon name="sound"/></div>}
         {audio.state === 'error' && <div className="hlg-sound-err" role="alert">
-            Kein Ton? Lautstärke prüfen und noch einmal tippen. Klappt es nicht, den Link in Chrome öffnen statt im WhatsApp-Fenster. - No sound? Check the volume and tap again. If it stays silent, open the link in Chrome instead of inside WhatsApp.
+            {tr(lang, 'soundError')}
         </div>}
 
         {view === 'home' && <>
             <div className="hlg-today">
-                <h2 className="adv-home-label">Dein Weg</h2>
+                <h2 className="adv-home-label">{tr(lang, 'pathLabel')}</h2>
                 <div className="hlg-center">
                     <FileButton variant="primary" onClick={() => setView('picnic')}>Picknick im Zauberwald</FileButton>
                 </div>
                 {allPassed ? <>
                     <div className="hlg-center hlg-start-top">
-                        <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(true); setView('lesson'); }}>▶ Wiederholung starten</FileButton>
+                        <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(true); setView('lesson'); }}>{tr(lang, 'startReview')}</FileButton>
                     </div>
                     {lessonsLeft <= 0 && <Paragraph><b>Alles geschafft! 🌟</b> Du hast alle sieben Lektionen bestanden. Wiederholen kostet keine Tages-Lektion - du kannst so oft üben, wie du magst. In deiner Welt kannst du spielen, so oft du willst.</Paragraph>}
                 </> : <div className="hlg-center hlg-start-top">
-                    <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(false); setView('lesson'); }}>{stop === SENTENCE_STOP ? '▶ Erste Sätze starten' : '▶ Heutige Lektion starten'}</FileButton>
+                    <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(false); setView('lesson'); }}>{stop === SENTENCE_STOP ? tr(lang, 'startSentences') : tr(lang, 'startLesson')}</FileButton>
                 </div>}
                 <details className="hlg-chapter-picker">
-                    <summary>Anderes Kapitel ausprobieren</summary>
-                    <Caption>Spring zu einem Kapitel und übe. Hier ändert sich dein Spielstand nicht.</Caption>
+                    <summary>{tr(lang, 'otherChapter')}</summary>
+                    <Caption>{tr(lang, 'otherChapterHint')}</Caption>
                     <div className="hlg-center">
                         <label htmlFor="hlg-chapter">Kapitel</label>
                         <select id="hlg-chapter" value={chapter} onChange={e => setChapter(Number(e.target.value))}>
@@ -2170,8 +2159,8 @@ export function App() {
                         const isNext = i === stop && !allPassed && lessonsLeft > 0;
                         return <div key={i} className={`hlg-node${locked ? ' hlg-locked' : ''}${passed ? ' hlg-done' : ''}${isNext ? ' hlg-next' : ''}`}>
                             <span className="hlg-node-emoji"><AdventureIcon name={passed ? 'done' : 'compass'}/></span>
-                            <span className="hlg-node-name">{lv.name}{isNext && <span className="hlg-next-badge">deine Lektion</span>}{allPassed && i === stop && lessonsLeft > 0 && <span className="hlg-next-badge">Wiederholung</span>}</span>
-                            <span className="hlg-node-sub">{passed ? 'Gemeistert' : allPassed ? 'Wiederholen' : 'Offen'}</span>
+                            <span className="hlg-node-name">{lv.name}{isNext && <span className="hlg-next-badge">{tr(lang, 'badgeNext')}</span>}{allPassed && i === stop && lessonsLeft > 0 && <span className="hlg-next-badge">{tr(lang, 'badgeReview')}</span>}</span>
+                            <span className="hlg-node-sub">{passed ? tr(lang, 'stateMastered') : allPassed ? tr(lang, 'stateReview') : tr(lang, 'stateOpen')}</span>
                         </div>;
                     })}
                     {(() => {
@@ -2180,26 +2169,26 @@ export function App() {
                         const isNext = stop === SENTENCE_STOP && !allPassed && lessonsLeft > 0;
                         return <div className={`hlg-node${locked ? ' hlg-locked' : ''}${passed ? ' hlg-done' : ''}${isNext ? ' hlg-next' : ''}`}>
                             <span className="hlg-node-emoji"><AdventureIcon name={locked ? 'lock' : passed ? 'done' : 'speech'}/></span>
-                            <span className="hlg-node-name">Erste Sätze{isNext && <span className="hlg-next-badge">deine Lektion</span>}</span>
+                            <span className="hlg-node-name">Erste Sätze{isNext && <span className="hlg-next-badge">{tr(lang, 'badgeNext')}</span>}</span>
                             <span className="hlg-node-sub">{passed ? 'Prüfung bestanden' : locked ? 'kommt danach' : lessonsLeft > 0 ? 'heute' : 'morgen'}</span>
                         </div>;
                     })()}
                 </div>
             </div>
             <div className="hlg-worldmenu">
-                <h2 className="adv-home-label">Meine Welt</h2>
+                <h2 className="adv-home-label">{tr(lang, 'worldLabel')}</h2>
                 <div className="hlg-grid">
                     {AREAS.map(a => {
                         const open = a.need === null || !!tests[a.need]?.passed;
                         return <button key={a.id} className={`hlg-area hlg-area-${a.id}${open ? '' : ' hlg-locked'}`} disabled={!open}
                             onClick={() => { setArea(a.id); setView('world'); }}>
                             <span className="hlg-area-emoji"><AdventureIcon name={open ? a.id : 'lock'}/></span>
-                            <span className="hlg-area-label">{a.label}</span>
+                            <span className="hlg-area-label">{tr(lang, a.key)}</span>
                             <span className="hlg-area-hint">{open ? a.hint : 'entdeckst du bald'}</span>
                         </button>;
                     })}
                 </div>
-                <div className="hlg-center"><button className="hlg-nav hlg-nav-parents" onClick={() => setView('parents')}>For parents</button></div>
+                <div className="hlg-center"><button className="hlg-nav hlg-nav-parents" onClick={() => setView('parents')}>{tr(lang, 'parents')}</button></div>
             </div>
         </>}
 

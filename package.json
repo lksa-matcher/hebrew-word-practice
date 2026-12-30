@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node src/storage.test.mjs && node src/i18n.test.mjs",
+    "test": "node src/storage.test.mjs && node src/i18n.test.mjs && node src/deck.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
