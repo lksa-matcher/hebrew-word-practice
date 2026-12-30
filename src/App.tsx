@@ -484,9 +484,12 @@ function Tile({ text, onPress, big, state }: { text: string; onPress?: () => voi
         onClick={onPress} dir="rtl" lang="he">{text}</button>;
 }
 
+// The picture tile is a picture only, so the word itself is its accessible name:
+// screen readers and tests get "Ei", "Papa", ... instead of an unnamed button.
 function PicTile({ emoji, label, clip, onPress, state }: { emoji: string; label?:string; clip?:string; onPress: () => void; state?: 'idle' | 'right' | 'wrong' }) {
     return <button
         className={`hlg-tile hlg-pic${state && state !== 'idle' ? ' hlg-' + state : ''}`}
+        aria-label={label || emoji}
         onClick={onPress}><WordArt clip={clip} emoji={emoji} label={label||emoji}/></button>;
 }
 
