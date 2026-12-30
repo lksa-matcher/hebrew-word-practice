@@ -156,10 +156,11 @@ export function LetterTrace({ glyph, name, step, strokes, onStroke, onDone, onSk
 
     const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
         if (!ready) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
+        // draw first, capture second: a capture that throws must not swallow her stroke
         drawing.current = true;
         moved.current = false;
         last.current = point(e);
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer not capturable */ }
         mark(last.current);
     };
     const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -211,7 +212,7 @@ export function LetterTrace({ glyph, name, step, strokes, onStroke, onDone, onSk
     const mayGo = enough || tries >= 2 || strokes >= 2;
     return <>
         <Paragraph><b>Schreib es mit dem Finger:</b> fahre den Buchstaben <b lang="he" dir="rtl">{glyph}</b> ({name}) nach.</Paragraph>
-        <div className="hlg-trace" data-step={step} data-tries={tries}>
+        <div className="hlg-trace">
             <canvas ref={guide} width={SIZE} height={SIZE} aria-hidden className="hlg-trace-guide" />
             <canvas ref={layer} width={SIZE} height={SIZE} className="hlg-trace-layer" aria-label={`Buchstabe ${name} nachfahren`}
                 onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end} />

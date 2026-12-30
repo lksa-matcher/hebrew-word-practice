@@ -1488,11 +1488,15 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
     const [pos, setPos] = useState(0);
     const [collected, setCollected] = useState<MeadowItem[]>([]);
     const collect = (emoji: string, clip: string) => { setCollected(c => c.some(x => x.clip === clip) ? c : [...c, { emoji, clip }]); playChime(); };
-    const lv = LEVELS[level];
+    // The level is pinned when the lesson opens. It used to follow live progress,
+    // so earning a letter could rebuild the steps mid-lesson and swap the letter
+    // under her finger while she was tracing it.
+    const [level0] = useState(level);
+    const lv = LEVELS[level0];
 
     const steps: Step[] = useMemo(() => {
         const poolWords = lv.words;
-        const earlierWords = LEVELS.slice(0, level).flatMap(l => l.words).filter(w => wordTouched(progress, w));
+        const earlierWords = LEVELS.slice(0, level0).flatMap(l => l.words).filter(w => wordTouched(progress, w));
         // Warm-up revisits up to 3 already-touched earlier words; first-ever lesson shows this stop's first 3.
         const warmPool = earlierWords.length >= 2 ? earlierWords : poolWords.slice(0, 3);
         const warmTargets = shuffle(warmPool).slice(0, 3);
@@ -1509,7 +1513,7 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
         stepsOut.push({ kind: 'test' });
         stepsOut.push({ kind: 'close' });
         return stepsOut;
-    }, [run, level]);
+    }, [run, level0]);
 
     const step = steps[pos];
     const advance = () => setPos(p => Math.min(p + 1, steps.length - 1));
@@ -1520,7 +1524,7 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
     useEffect(() => { setTraceStrokes(0); }, [pos]);
     const quizWords = poolWords();
     function poolWords(): Word[] {
-        const earlier = LEVELS.slice(0, level + 1).flatMap(l => l.words);
+        const earlier = LEVELS.slice(0, level0 + 1).flatMap(l => l.words);
         return earlier.length >= 4 ? earlier : lv.words;
     }
     const showStrip = step.kind === 'warmup' || step.kind === 'letterrounds' || step.kind === 'wordrounds';
@@ -1544,11 +1548,11 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
             words={[...lv.words].sort((a, b) => seenOf(progress, 'W:' + a.he) - seenOf(progress, 'W:' + b.he))}
             mark={mark} collect={collect} onDone={advance} />}
         {step.kind === 'trace' && <TraceStep letters={step.letters} mark={mark} strokes={traceStrokes} onStroke={() => setTraceStrokes(n => n + 1)} onDone={advance} />}
-        {step.kind === 'letterquiz' && <LetterQuiz letters={lv.letters.length >= 4 ? lv.letters : LEVELS.slice(0, level + 1).flatMap(l => l.letters)} mark={mark} onDone={advance} rounds={3} progress={progress} />}
+        {step.kind === 'letterquiz' && <LetterQuiz letters={lv.letters.length >= 4 ? lv.letters : LEVELS.slice(0, level0 + 1).flatMap(l => l.letters)} mark={mark} onDone={advance} rounds={3} progress={progress} />}
         {step.kind === 'picturequiz' && <PictureQuiz words={quizWords.length >= 4 ? quizWords : WORD_LIST.slice(0, 6)} mark={mark} onDone={advance} rounds={3} progress={progress} speakRequired onSpeechSkip={()=>setSpeechSkipped(true)} />}
         {step.kind === 'wordquiz' && <WordQuiz words={quizWords.length >= 4 ? quizWords : WORD_LIST.slice(0, 6)} mark={mark} onDone={advance} rounds={3} progress={progress} />}
         {step.kind === 'readquiz' && (() => {
-            const readableNow = LEVELS.slice(0, level + 1).flatMap(l => l.words).filter(w => coveredByTaughtLetters(w, taughtUpTo(level)));
+            const readableNow = LEVELS.slice(0, level0 + 1).flatMap(l => l.words).filter(w => coveredByTaughtLetters(w, taughtUpTo(level0)));
             return <ReadQuiz words={readableNow} mark={mark} onDone={advance} />;
         })()}
         {step.kind === 'test' && <TestGame level={level} progress={progress} mark={mark} taughtLetters={lv.letters}
