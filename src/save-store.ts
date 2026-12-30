@@ -50,7 +50,8 @@ function write(next: SaveDoc) {
     try {
         b.setItem(PREFIX + MIRROR.progress, JSON.stringify(next.progress));
         b.setItem(PREFIX + MIRROR.tests, JSON.stringify(next.tests));
-        b.setItem(PREFIX + MIRROR.day, JSON.stringify(next.day));
+        // keep the older shape the backup code expects (it validates day as {date,lessons,extras})
+        b.setItem(PREFIX + MIRROR.day, JSON.stringify({ date: next.day.date, lessons: next.day.lessons, extras: 0 }));
         b.setItem(PREFIX + MIRROR.meadow, JSON.stringify(next.meadow));
     } catch { /* a full quota must not stop the game from running */ }
     listeners.forEach(l => l());

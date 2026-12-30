@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import { Caption, FileButton, Paragraph } from './local-ui';
+import {SAVE_KEY} from './storage';
 export const transferKeys=['hebrew-progress.v1','hebrew-tests.v1','hebrew-day.v1','hebrew-meadow.v1'] as const;
 const prefix='hebrew-hosted-demo-v1:';
 const tag='hebrew-word-practice/progress-v1';
@@ -26,6 +27,8 @@ export function ImportProgress(){
  if(prior.some((raw,i)=>raw!==null&&JSON.stringify(JSON.parse(raw))!==JSON.stringify(blank[i])))throw Error('This browser already has progress. Nothing was overwritten.');
  try{keys.forEach((k,i)=>localStorage.setItem(k,JSON.stringify(staged[i])));}
  catch{keys.forEach((k,i)=>prior[i]===null?localStorage.removeItem(k):localStorage.setItem(k,prior[i]!));throw Error('The browser prevented saving.');}
+ // the single save document wins on load, so it has to go or the restore would be ignored
+ try{localStorage.removeItem(SAVE_KEY);}catch{}
  window.location.reload();
  }catch(e){setStatus(e instanceof Error?e.message:'Could not restore progress.');}};
  const check=()=>{try{const data=parse(input);const passed=Object.values(data[1] as Record<string,{passed:boolean}>).filter(x=>x.passed).length;setStaged(data);setStatus(passed===1?'Found 1 completed lesson.':`Found ${passed} completed lessons.`);}catch{setStatus('Could not read this progress code.');}};
