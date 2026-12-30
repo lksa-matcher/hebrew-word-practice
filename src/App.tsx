@@ -1357,7 +1357,7 @@ function SentenceSession({ mark, progress, onTest, onHome }: { mark: Mark; progr
             onDone={(passed, score, total) => { const credited=passed&&!speechSkipped;setTestResult({ passed:credited, score, total }); if(!speechSkipped)onTest(credited); advance(); }} />}
         {step === 'close' && <>
             <LessonMeadow items={collected} big onTap={(clip) => play(clip)} />
-            <Paragraph><b>{speechSkipped ? 'Runde gespielt!' : testResult?.passed ? 'Lektion geschafft!' : 'Fast!'}</b> {speechSkipped ? 'Du kannst weiterspielen. Die nächste Lektion bleibt zu, bis du den Sprechteil abgeschlossen hast.' : testResult
+            <Paragraph><b>{speechSkipped ? 'Runde gespielt!' : testResult?.passed ? 'Lektion geschafft!' : 'Fast!'}</b> {speechSkipped ? 'Du kannst weiterspielen. Als geschafft zählt die Lektion, sobald du den Sprechteil gemacht hast.' : testResult
                 ? testResult.passed
                     ? `Test bestanden - ${testResult.score} von ${testResult.total} richtig! Du kannst schon echte hebräische Sätze lesen und bauen! Tippe deine Wiesenfreunde an - sie sagen ihre Wörter.`
                     : `${testResult.score} von ${testResult.total} richtig - noch nicht ganz. Spiel erst in deiner Welt. Dann kannst du den Test heute nochmal machen. Du schaffst das!`
@@ -1550,7 +1550,7 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
 
         {step.kind === 'close' && <>
             <LessonMeadow items={collected} big onTap={(clip) => play(clip)} />
-            <Paragraph><b>{speechSkipped ? 'Runde gespielt!' : testResult?.passed ? 'Lektion geschafft!' : 'Fast!'}</b> {speechSkipped ? 'Du kannst weiterspielen. Die nächste Lektion bleibt zu, bis du den Sprechteil abgeschlossen hast.' : testResult
+            <Paragraph><b>{speechSkipped ? 'Runde gespielt!' : testResult?.passed ? 'Lektion geschafft!' : 'Fast!'}</b> {speechSkipped ? 'Du kannst weiterspielen. Als geschafft zählt die Lektion, sobald du den Sprechteil gemacht hast.' : testResult
                 ? testResult.passed
                     ? `Test bestanden - ${testResult.score} von ${testResult.total} richtig! Schau, wer alles in deine Wiese eingezogen ist. Tippe sie an - sie sagen ihre Wörter.`
                     : `${testResult.score} von ${testResult.total} richtig - noch nicht ganz. Spiel erst in deiner Welt. Dann kannst du den Test heute nochmal machen. Du schaffst das!`
