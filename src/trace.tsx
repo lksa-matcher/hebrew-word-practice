@@ -6,16 +6,19 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Caption, FileButton, Paragraph} from './local-ui';
 
 const SIZE = 300;
-const NEED = 0.55;   // share of the letter's ink that has to be covered
+const NEED = 0.65;   // share of the letter's ink that has to be covered
 const REACH = 18;    // px around the finger that counts as covered
+const CELLS = 3;     // the letter's box is split 3x3; a stroke in one corner is not the letter
+const CELL_MIN = 0.6;   // a cell counts as done when this share of its ink is covered
+const CELLS_NEEDED = 0.8; // and this share of the cells that carry ink
 
-type Mask = { ink: Uint8Array; w: number; h: number; total: number };
+type Mask = { ink: Uint8Array; w: number; h: number; total: number; cellOf: Uint8Array; cellInk: number[] };
 
 function buildMask(glyph: string): Mask {
     const c = document.createElement('canvas');
     c.width = SIZE; c.height = SIZE;
     const ctx = c.getContext('2d');
-    const empty: Mask = { ink: new Uint8Array(0), w: 0, h: 0, total: 0 };
+    const empty: Mask = { ink: new Uint8Array(0), w: 0, h: 0, total: 0, cellOf: new Uint8Array(0), cellInk: [] };
     if (!ctx) return empty;
     ctx.fillStyle = '#000';
     ctx.font = `${Math.round(SIZE * 0.72)}px 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif`;
@@ -25,28 +28,56 @@ function buildMask(glyph: string): Mask {
     const img = ctx.getImageData(0, 0, SIZE, SIZE).data;
     const ink = new Uint8Array(SIZE * SIZE);
     let total = 0;
-    for (let i = 0; i < SIZE * SIZE; i++) {
-        if (img[i * 4 + 3] > 60) { ink[i] = 1; total++; }
+    let minX = SIZE, minY = SIZE, maxX = 0, maxY = 0;
+    for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+            const i = y * SIZE + x;
+            if (img[i * 4 + 3] > 60) {
+                ink[i] = 1; total++;
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+        }
     }
-    return {ink, w: SIZE, h: SIZE, total};
+    const cellOf = new Uint8Array(SIZE * SIZE);
+    const cellInk: number[] = new Array(CELLS * CELLS).fill(0);
+    if (total > 0) {
+        const cw = Math.max(1, (maxX - minX + 1) / CELLS), ch = Math.max(1, (maxY - minY + 1) / CELLS);
+        for (let y = 0; y < SIZE; y++) {
+            for (let x = 0; x < SIZE; x++) {
+                const i = y * SIZE + x;
+                if (!ink[i]) continue;
+                const cx = Math.min(CELLS - 1, Math.floor((x - minX) / cw));
+                const cy = Math.min(CELLS - 1, Math.floor((y - minY) / ch));
+                const c = cy * CELLS + cx;
+                cellOf[i] = c + 1;
+                cellInk[c]++;
+            }
+        }
+    }
+    return {ink, w: SIZE, h: SIZE, total, cellOf, cellInk};
 }
 
 export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: string; onDone: () => void }) {
     const guide = useRef<HTMLCanvasElement | null>(null);
     const layer = useRef<HTMLCanvasElement | null>(null);
-    const mask = useRef<Mask>({ink: new Uint8Array(0), w: 0, h: 0, total: 0});
+    const mask = useRef<Mask>({ink: new Uint8Array(0), w: 0, h: 0, total: 0, cellOf: new Uint8Array(0), cellInk: []});
     const covered = useRef<Uint8Array>(new Uint8Array(0));
     const counted = useRef(0);
+    const cellCovered = useRef<number[]>([]);
     const drawing = useRef(false);
     const last = useRef<{x: number; y: number} | null>(null);
     const [share, setShare] = useState(0);
+    const [ready, setReady] = useState(false);
 
     useEffect(() => {
         const m = buildMask(glyph);
         mask.current = m;
         covered.current = new Uint8Array(m.ink.length);
+        cellCovered.current = new Array(CELLS * CELLS).fill(0);
         counted.current = 0;
         setShare(0);
+        setReady(m.total > 0);
         const g = guide.current?.getContext('2d');
         if (g) {
             g.clearRect(0, 0, SIZE, SIZE);
@@ -75,13 +106,18 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
                 const i = y * m.w + x;
                 if (!m.ink[i] || covered.current[i]) continue;
                 const dx = x - p.x, dy = y - p.y;
-                if (dx * dx + dy * dy <= r * r) { covered.current[i] = 1; counted.current++; }
+                if (dx * dx + dy * dy <= r * r) {
+                    covered.current[i] = 1; counted.current++;
+                    const c = m.cellOf[i];
+                    if (c) cellCovered.current[c - 1]++;
+                }
             }
         }
         setShare(counted.current / m.total);
     };
 
     const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
+        if (!ready) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         drawing.current = true;
         last.current = point(e);
@@ -101,11 +137,19 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         const d = layer.current?.getContext('2d');
         if (d) d.clearRect(0, 0, SIZE, SIZE);
         covered.current = new Uint8Array(mask.current.ink.length);
+        cellCovered.current = new Array(CELLS * CELLS).fill(0);
         counted.current = 0;
         setShare(0);
     };
 
-    const enough = share >= NEED;
+    const m0 = mask.current;
+    let cellsWithInk = 0, cellsDone = 0;
+    m0.cellInk.forEach((ink, i) => {
+        if (!ink) return;
+        cellsWithInk++;
+        if ((cellCovered.current[i] || 0) / ink >= CELL_MIN) cellsDone++;
+    });
+    const enough = share >= NEED && cellsWithInk > 0 && cellsDone / cellsWithInk >= CELLS_NEEDED;
     return <>
         <Paragraph><b>Schreib es mit dem Finger:</b> fahre den Buchstaben <b lang="he" dir="rtl">{glyph}</b> ({name}) nach.</Paragraph>
         <div className="hlg-trace">

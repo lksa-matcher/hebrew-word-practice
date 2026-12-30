@@ -13,7 +13,7 @@ export const de = {
     stateOpen: 'Offen',
     stateReview: 'Wiederholen',
     worldLabel: 'Meine Welt',
-    parents: 'Für Eltern',
+    parents: 'For parents',
     progressNote: 'Dein Fortschritt bleibt in diesem Browser.',
     soundError: 'Kein Ton? Lautstärke prüfen und noch einmal tippen. Klappt es nicht, den Link in Chrome öffnen statt im WhatsApp-Fenster.',
     language: 'Sprache',
