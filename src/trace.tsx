@@ -12,6 +12,21 @@ const CELLS = 3;     // the letter's box is split 3x3; a stroke in one corner is
 const CELL_MIN = 0.6;   // a cell counts as done when this share of its ink is covered
 const CELLS_NEEDED = 0.8; // and this share of the cells that carry ink
 
+// Attempts are counted per lesson step, not per letter, and kept outside React
+// state: the step re-renders and can swap the letter under her finger, and a
+// lost count would put her back behind a locked Weiter.
+const TRIES = new Map<string, number>();
+const TRIES_KEY = 'hlg-trace-tries:';
+const readTries = (k: string) => {
+    const mem = TRIES.get(k);
+    if (mem !== undefined) return mem;
+    try { return Number(sessionStorage.getItem(TRIES_KEY + k) || 0) || 0; } catch { return 0; }
+};
+const writeTries = (k: string, n: number) => {
+    TRIES.set(k, n);
+    try { sessionStorage.setItem(TRIES_KEY + k, String(n)); } catch { /* private mode */ }
+};
+
 type Mask = { ink: Uint8Array; w: number; h: number; total: number; cellOf: Uint8Array; cellInk: number[] };
 
 function buildMask(glyph: string): Mask {
@@ -58,7 +73,7 @@ function buildMask(glyph: string): Mask {
     return {ink, w: SIZE, h: SIZE, total, cellOf, cellInk};
 }
 
-export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: string; onDone: () => void }) {
+export function LetterTrace({ glyph, name, step, strokes, onStroke, onDone, onSkip }: { glyph: string; name: string; step: string; strokes: number; onStroke: () => void; onDone: () => void; onSkip: () => void }) {
     const guide = useRef<HTMLCanvasElement | null>(null);
     const outline = useRef<HTMLCanvasElement | null>(null);
     const glyphAlpha = useRef<HTMLCanvasElement | null>(null);
@@ -71,6 +86,10 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
     const last = useRef<{x: number; y: number} | null>(null);
     const [share, setShare] = useState(0);
     const [ready, setReady] = useState(false);
+    // A trackpad or a small finger may never fill the bar. Two real tries are
+    // enough: after them she may move on, without being told she did well.
+    const [tries, setTries] = useState(() => readTries(step));
+    const moved = useRef(false);
 
     useEffect(() => {
         const m = buildMask(glyph);
@@ -80,6 +99,7 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         counted.current = 0;
         setShare(0);
         setReady(m.total > 0);
+        setTries(readTries(step));
         const font = `${Math.round(SIZE * 0.72)}px 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif`;
         const g = guide.current?.getContext('2d');
         if (g) {
@@ -107,7 +127,7 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         }
         const d = layer.current?.getContext('2d');
         if (d) { d.clearRect(0, 0, SIZE, SIZE); d.lineCap = 'round'; d.lineJoin = 'round'; d.lineWidth = 12; d.strokeStyle = '#2f7d55'; }
-    }, [glyph]);
+    }, [glyph, step]);
 
     const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
         const r = e.currentTarget.getBoundingClientRect();
@@ -138,12 +158,14 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         if (!ready) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         drawing.current = true;
+        moved.current = false;
         last.current = point(e);
         mark(last.current);
     };
     const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
         if (!drawing.current) return;
         const p = point(e);
+        if (last.current && Math.hypot(p.x - last.current.x, p.y - last.current.y) > 4) moved.current = true;
         const d = layer.current?.getContext('2d');
         if (d && last.current) {
             d.beginPath(); d.moveTo(last.current.x, last.current.y); d.lineTo(p.x, p.y); d.stroke();
@@ -159,7 +181,15 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         last.current = p;
         mark(p);
     };
-    const end = () => { drawing.current = false; last.current = null; };
+    const end = () => {
+        if (drawing.current && moved.current) {
+            const n = readTries(step) + 1;
+            writeTries(step, n);
+            setTries(n);
+            onStroke();
+        }
+        drawing.current = false; last.current = null; moved.current = false;
+    };
 
     const clear = () => {
         const d = layer.current?.getContext('2d');
@@ -178,19 +208,25 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         if ((cellCovered.current[i] || 0) / ink >= CELL_MIN) cellsDone++;
     });
     const enough = share >= NEED && cellsWithInk > 0 && cellsDone / cellsWithInk >= CELLS_NEEDED;
+    const mayGo = enough || tries >= 2 || strokes >= 2;
     return <>
         <Paragraph><b>Schreib es mit dem Finger:</b> fahre den Buchstaben <b lang="he" dir="rtl">{glyph}</b> ({name}) nach.</Paragraph>
-        <div className="hlg-trace">
+        <div className="hlg-trace" data-step={step} data-tries={tries}>
             <canvas ref={guide} width={SIZE} height={SIZE} aria-hidden className="hlg-trace-guide" />
             <canvas ref={layer} width={SIZE} height={SIZE} className="hlg-trace-layer" aria-label={`Buchstabe ${name} nachfahren`}
                 onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end} />
             <canvas ref={outline} width={SIZE} height={SIZE} aria-hidden className="hlg-trace-outline" />
         </div>
         <div className="hlg-trace-bar"><span className="hlg-trace-fill" style={{ width: `${Math.round(Math.min(1, share) * 100)}%` }} /></div>
-        <Caption>{enough ? 'Gut gemacht!' : 'Fahre den ganzen Buchstaben nach.'}</Caption>
+        <Caption>{enough ? 'Gut gemacht!' : mayGo ? 'Du kannst auch weitergehen und es später noch einmal versuchen.' : 'Fahre den ganzen Buchstaben nach.'}</Caption>
         <div className="hlg-center">
             <FileButton compact onClick={clear}>Noch einmal</FileButton>
-            <FileButton variant="primary" disabled={!enough} onClick={onDone}>Weiter</FileButton>
+            <FileButton variant="primary" disabled={!mayGo} onClick={() => {
+                TRIES.delete(step);
+                try { sessionStorage.removeItem(TRIES_KEY + step); } catch { /* ignore */ }
+                // leaving before the letter is traced moves on without counting it as practised
+                if (enough) onDone(); else onSkip();
+            }}>Weiter</FileButton>
         </div>
     </>;
 }

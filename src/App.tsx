@@ -1513,6 +1513,11 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
 
     const step = steps[pos];
     const advance = () => setPos(p => Math.min(p + 1, steps.length - 1));
+    // Writing practice: two real strokes on the step are enough to move on, so a
+    // trackpad that never fills the bar cannot leave her stuck. Counted here,
+    // next to the step position, so a re-render cannot lose the count.
+    const [traceStrokes, setTraceStrokes] = useState(0);
+    useEffect(() => { setTraceStrokes(0); }, [pos]);
     const quizWords = poolWords();
     function poolWords(): Word[] {
         const earlier = LEVELS.slice(0, level + 1).flatMap(l => l.words);
@@ -1538,7 +1543,7 @@ function Session({ mark, progress, level, onTest, onHome }: { mark: Mark; progre
         {step.kind === 'wordrounds' && <WordRounds
             words={[...lv.words].sort((a, b) => seenOf(progress, 'W:' + a.he) - seenOf(progress, 'W:' + b.he))}
             mark={mark} collect={collect} onDone={advance} />}
-        {step.kind === 'trace' && <TraceStep letters={step.letters} mark={mark} onDone={advance} />}
+        {step.kind === 'trace' && <TraceStep letters={step.letters} mark={mark} strokes={traceStrokes} onStroke={() => setTraceStrokes(n => n + 1)} onDone={advance} />}
         {step.kind === 'letterquiz' && <LetterQuiz letters={lv.letters.length >= 4 ? lv.letters : LEVELS.slice(0, level + 1).flatMap(l => l.letters)} mark={mark} onDone={advance} rounds={3} progress={progress} />}
         {step.kind === 'picturequiz' && <PictureQuiz words={quizWords.length >= 4 ? quizWords : WORD_LIST.slice(0, 6)} mark={mark} onDone={advance} rounds={3} progress={progress} speakRequired onSpeechSkip={()=>setSpeechSkipped(true)} />}
         {step.kind === 'wordquiz' && <WordQuiz words={quizWords.length >= 4 ? quizWords : WORD_LIST.slice(0, 6)} mark={mark} onDone={advance} rounds={3} progress={progress} />}
@@ -1927,12 +1932,18 @@ const AREAS: { id: AreaId; key: 'gameGarden' | 'gameMeadow' | 'gameMemo' | 'game
 ];
 
 // One tracing step per lesson: the newly taught letters, one after the other.
-function TraceStep({ letters, mark, onDone }: { letters: Letter[]; mark: Mark; onDone: () => void }) {
+function TraceStep({ letters, mark, strokes, onStroke, onDone }: { letters: Letter[]; mark: Mark; strokes: number; onStroke: () => void; onDone: () => void }) {
     const [i, setI] = useState(0);
     const l = letters[i];
+    // order-independent: the step can re-render with the letters swapped
+    const step = [...letters].map(x => x.glyph).sort().join('|');
     if (!l) { onDone(); return null; }
-    return <LetterTrace key={l.glyph} glyph={l.glyphTaught ?? l.glyph} name={l.name}
-        onDone={() => { mark('L:' + l.glyph, true); if (i + 1 >= letters.length) onDone(); else setI(i + 1); }} />;
+    const next = (count: boolean) => {
+        if (count) mark('L:' + l.glyph, true);
+        if (i + 1 >= letters.length) onDone(); else setI(i + 1);
+    };
+    return <LetterTrace key={l.glyph} step={step} strokes={strokes} onStroke={onStroke} glyph={l.glyphTaught ?? l.glyph} name={l.name}
+        onDone={() => next(true)} onSkip={() => next(false)} />;
 }
 
 // ---------- Picknick im Zauberwald ----------
