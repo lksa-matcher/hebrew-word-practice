@@ -60,6 +60,8 @@ function buildMask(glyph: string): Mask {
 
 export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: string; onDone: () => void }) {
     const guide = useRef<HTMLCanvasElement | null>(null);
+    const outline = useRef<HTMLCanvasElement | null>(null);
+    const glyphAlpha = useRef<HTMLCanvasElement | null>(null);
     const layer = useRef<HTMLCanvasElement | null>(null);
     const mask = useRef<Mask>({ink: new Uint8Array(0), w: 0, h: 0, total: 0, cellOf: new Uint8Array(0), cellInk: []});
     const covered = useRef<Uint8Array>(new Uint8Array(0));
@@ -78,17 +80,33 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         counted.current = 0;
         setShare(0);
         setReady(m.total > 0);
+        const font = `${Math.round(SIZE * 0.72)}px 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif`;
         const g = guide.current?.getContext('2d');
         if (g) {
             g.clearRect(0, 0, SIZE, SIZE);
-            g.fillStyle = '#ded6c9';
-            g.font = `${Math.round(SIZE * 0.72)}px 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif`;
-            g.textAlign = 'center';
-            g.textBaseline = 'middle';
+            g.fillStyle = '#efe8dc';
+            g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
             g.fillText(glyph, SIZE / 2, SIZE / 2);
         }
+        // the letter's own shape, used to clip her strokes so nothing spills off it
+        const a = document.createElement('canvas');
+        a.width = SIZE; a.height = SIZE;
+        const ac = a.getContext('2d');
+        if (ac) {
+            ac.fillStyle = '#000'; ac.font = font; ac.textAlign = 'center'; ac.textBaseline = 'middle';
+            ac.fillText(glyph, SIZE / 2, SIZE / 2);
+        }
+        glyphAlpha.current = a;
+        // the outline sits on top, so the letter stays readable however thick the trace gets
+        const o = outline.current?.getContext('2d');
+        if (o) {
+            o.clearRect(0, 0, SIZE, SIZE);
+            o.font = font; o.textAlign = 'center'; o.textBaseline = 'middle';
+            o.lineWidth = 3; o.strokeStyle = '#6d6255';
+            o.strokeText(glyph, SIZE / 2, SIZE / 2);
+        }
         const d = layer.current?.getContext('2d');
-        if (d) { d.clearRect(0, 0, SIZE, SIZE); d.lineCap = 'round'; d.lineJoin = 'round'; d.lineWidth = 20; d.strokeStyle = '#174f37'; }
+        if (d) { d.clearRect(0, 0, SIZE, SIZE); d.lineCap = 'round'; d.lineJoin = 'round'; d.lineWidth = 12; d.strokeStyle = '#2f7d55'; }
     }, [glyph]);
 
     const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -127,7 +145,17 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
         if (!drawing.current) return;
         const p = point(e);
         const d = layer.current?.getContext('2d');
-        if (d && last.current) { d.beginPath(); d.moveTo(last.current.x, last.current.y); d.lineTo(p.x, p.y); d.stroke(); }
+        if (d && last.current) {
+            d.beginPath(); d.moveTo(last.current.x, last.current.y); d.lineTo(p.x, p.y); d.stroke();
+            // nothing outside the letter's own shape stays visible
+            const mask = glyphAlpha.current;
+            if (mask) {
+                d.save();
+                d.globalCompositeOperation = 'destination-in';
+                d.drawImage(mask, 0, 0);
+                d.restore();
+            }
+        }
         last.current = p;
         mark(p);
     };
@@ -156,6 +184,7 @@ export function LetterTrace({ glyph, name, onDone }: { glyph: string; name: stri
             <canvas ref={guide} width={SIZE} height={SIZE} aria-hidden className="hlg-trace-guide" />
             <canvas ref={layer} width={SIZE} height={SIZE} className="hlg-trace-layer" aria-label={`Buchstabe ${name} nachfahren`}
                 onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end} />
+            <canvas ref={outline} width={SIZE} height={SIZE} aria-hidden className="hlg-trace-outline" />
         </div>
         <div className="hlg-trace-bar"><span className="hlg-trace-fill" style={{ width: `${Math.round(Math.min(1, share) * 100)}%` }} /></div>
         <Caption>{enough ? 'Gut gemacht!' : 'Fahre den ganzen Buchstaben nach.'}</Caption>
