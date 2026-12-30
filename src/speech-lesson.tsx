@@ -76,7 +76,9 @@ export function wordMatch(expected:string,decoded:string,others:string[]=[]){
  const actual=simpleHe(decoded);const want=simpleHe(expected);
  if(!actual)return {actual,ok:false};
  const wt=want.split(' '),at=actual.split(' ');
- const hit=(a:string,w:string)=>formsOf(w).includes(a);
+ // The table reads both ways: a word listed as an accepted spoken form of another
+ // is equivalent whichever side of the comparison it shows up on.
+ const hit=(a:string,w:string)=>formsOf(w).includes(a)||formsOf(a).includes(w);
  if(wt.length===1&&at.every(a=>hit(a,want)))return {actual,ok:true}; // the word, its spoken variant, or said repeatedly
  const own=new Set(wt.flatMap(w=>formsOf(w)));
  if(others.some(o=>{const t=simpleHe(o);return t&&!own.has(t)&&at.includes(t);}))return {actual,ok:false}; // a different lesson word was said
@@ -131,6 +133,9 @@ export function SpeakGate({he,listen,onPass,locked,beforeRecord,debug,others,onS
     try{
      const answer=wordMatch(he,await doDecode(data,context.sampleRate),others);if(!active.current)return;
      setHeard(answer.actual);setStage(answer.ok?'pass':'retry');
+     // A near miss (something was heard, just not the word) replays the word at once,
+     // so she hears it again before the next attempt instead of facing a bare fail.
+     if(!answer.ok&&answer.actual){try{listen();}catch{/* replay is a courtesy */}}
      setMessage(answer.ok?'Erkannt! Du kannst weiter.':answer.actual?(simpleHe(he)==='גן'&&/^(דן|גם)( (דן|גם))*$/.test(answer.actual)?'Ich habe ein anderes Wort verstanden. Hör dir גַּן noch einmal an und sag es nach dem roten Punkt.':'Ich habe ein anderes Wort verstanden. Hör noch einmal hin und versuch es erneut.'):'Ich habe das Wort nicht verstanden. Versuch es noch einmal.');
     }catch{if(active.current){setStage('idle');setMessage('Die Spracherkennung ist nicht bereit. Bereite sie noch einmal vor.');}}
    };
