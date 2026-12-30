@@ -1,5 +1,11 @@
 import React, {useEffect,useRef,useState} from 'react';
 import {FileButton} from './local-ui';
+import {WORKER_SOURCE} from './speech-worker-source';
+import {installFileCapture} from './file-capture';
+
+// The old page carried both of these as inline scripts; the rebuild brings its own.
+if (!window.HebrewWorkerSource) window.HebrewWorkerSource = WORKER_SOURCE;
+installFileCapture();
 
 declare global{interface Window{HebrewWorkerSource:string;fileCapture:(context:AudioContext)=>ScriptProcessorNode&{port:{postMessage:(message:string)=>void;onmessage:((event:MessageEvent<ArrayBuffer>)=>void)|null}}}}
 
