@@ -9,3 +9,18 @@
 .hlg-transfer summary { cursor: pointer; font-weight: 700; padding-block: .35em; }
 .hlg-transfer-code { display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: .4rem 0 .75rem; padding: .55rem; font-size: 16px; }
 .hlg-transfer-actions { display: flex; flex-wrap: wrap; gap: .5em; }
+
+/* Correction panel: the same shape in every quiz, so a wrong answer always looks
+   the same and always offers the recording and one more try. */
+.hlg-correction {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff6ee;
+    border: 1px solid #f0d9c4;
+}
+.hlg-correction p { margin: 0; }
+.hlg-correction button { align-self: flex-start; }

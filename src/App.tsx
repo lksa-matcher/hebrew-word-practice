@@ -485,6 +485,26 @@ function PicTile({ emoji, label, clip, onPress, state }: { emoji: string; label?
 
 // ---------- Reusable quiz blocks ----------
 
+// One correction panel for every quiz: on a wrong answer it names what she
+// picked, names the right answer, offers the recording again and lets her try
+// the same card once more instead of moving on.
+function CorrectionPanel({ picked, correct, explanation, onHear, onRetry, onNext }: {
+    picked?: React.ReactNode; correct: React.ReactNode; explanation?: React.ReactNode;
+    onHear?: () => void; onRetry?: () => void; onNext?: () => void;
+}) {
+    const wrong = picked !== undefined && picked !== null;
+    return <div className="hlg-center hlg-correction" role="status">
+        {wrong && <Paragraph><b>Deine Wahl:</b> {picked}</Paragraph>}
+        {wrong && <Paragraph><b>\u2713 Richtig ist:</b> {correct}</Paragraph>}
+        {!wrong && <Paragraph>{correct}</Paragraph>}
+        {explanation && <Paragraph>{explanation}</Paragraph>}
+        {wrong && onHear && <FileButton variant="secondary" compact onClick={onHear}>Richtiges Wort anh\u00f6ren</FileButton>}
+        {wrong && onRetry
+            ? <FileButton onClick={onRetry}>Noch einmal w\u00e4hlen</FileButton>
+            : onNext ? <FileButton variant="primary" onClick={onNext}>Weiter</FileButton> : null}
+    </div>;
+}
+
 // Hear a WORD, pick its starting letter. The prompt says "the word", never "the letter sound".
 function LetterQuiz({ letters, mark, onDone, excludeClips, rounds = 1, hard = false, progress }: { letters: Letter[]; mark: Mark; onDone?: () => void; excludeClips?: string[]; rounds?: number; hard?: boolean; progress?: Progress }) {
     // hard mode (review): distractors prefer the look-alike twins from CONFUSABLES before random fillers.
@@ -538,10 +558,13 @@ function LetterQuiz({ letters, mark, onDone, excludeClips, rounds = 1, hard = fa
                     if (ok) play(quiz.target.clip);
                 }} />)}
         </div>
-        {quiz.picked && <div className="hlg-center">
-            <Paragraph>{quiz.picked === quiz.target.glyph ? <>Richtig! Das ist <b>{quiz.target.name}</b>, wie in <span dir="rtl" lang="he">{quiz.target.word}</span> ({quiz.target.gloss}).</> : <>Gesucht war <b>{quiz.target.name}</b> wie in <span dir="rtl" lang="he">{quiz.target.word}</span> ({quiz.target.gloss}).</>}</Paragraph>
-            <FileButton variant="primary" onClick={goNext}>Weiter</FileButton>
-        </div>}
+        {quiz.picked && <CorrectionPanel
+            picked={quiz.picked === quiz.target.glyph ? undefined : quiz.picked}
+            correct={<>Richtig! Das ist <b>{quiz.target.name}</b>, wie in <span dir="rtl" lang="he">{quiz.target.word}</span> ({quiz.target.gloss}).</>}
+            explanation={quiz.picked === quiz.target.glyph ? undefined : <>Gesucht war <b>{quiz.target.name}</b> wie in <span dir="rtl" lang="he">{quiz.target.word}</span> ({quiz.target.gloss}).</>}
+            onHear={() => play(quiz.target.clip)}
+            onRetry={() => setQuiz({ ...quiz, picked: null })}
+            onNext={goNext} />}
     </>;
 }
 
@@ -587,12 +610,12 @@ function PictureQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = fals
                     setQuiz({ ...quiz, picked: o.he });
                 }} />)}
         </div>
-        {quiz.picked && <div className="hlg-center">
-            <Paragraph>{quiz.picked === quiz.target.he
-                ? <>Richtig! <span dir="rtl" lang="he"><b>{quiz.target.he}</b></span> heißt {quiz.target.gloss}.</>
-                : <>Das war <span dir="rtl" lang="he"><b>{quiz.target.he}</b></span> ({quiz.target.gloss}) <Pictogram value={quiz.target.emoji}/>.</>}</Paragraph>
-            {!speakRequired?<FileButton variant="primary" onClick={goNext}>Weiter</FileButton>:quiz.picked!==quiz.target.he?<FileButton onClick={()=>setQuiz({...quiz,picked:null})}>Noch einmal wählen</FileButton>:null}
-        </div>}
+        {quiz.picked && <CorrectionPanel
+            picked={quiz.picked === quiz.target.he ? undefined : <Pictogram value={quiz.target.emoji}/>}
+            correct={<>Richtig! <span dir="rtl" lang="he"><b>{quiz.target.he}</b></span> heißt {quiz.target.gloss}.</>}
+            onHear={() => play(quiz.target.clip)}
+            onRetry={speakRequired ? undefined : () => setQuiz({ ...quiz, picked: null })}
+            onNext={speakRequired ? undefined : goNext} />}
         {speakRequired&&quiz.picked===quiz.target.he&&<SpeakGate key={round+':'+quiz.target.he} he={quiz.target.he} listen={()=>play(quiz.target.clip)} locked={false} beforeRecord={quietBeforeMic} others={WORD_LIST.map(w=>w.he)} onSkip={onSpeechSkip?()=>{onSpeechSkip();goNext();}:undefined} onPass={()=>{mark('P:'+quiz.target.he,true);goNext();}}/>}
     </>;
 }
