@@ -9,6 +9,7 @@ import './local.css';
 import './adventure.css';
 import {AdventureIcon} from './adventure-icons';
 import {WordArt} from './word-art';
+import {PICNIC_BANNER} from './picnic-banner';
 import './rose.css';
 
 // Audio: native-speaker recordings bundled with the app (Wikimedia Commons / Lingua Libre).
@@ -449,7 +450,32 @@ const wordBloomed = (p: Progress, w: Word) => rightOf(p, 'W:' + w.he) + rightOf(
 
 // Adaptive target pick: with practice history, draw from the least-mastered half of the pool
 // and never serve the same target twice in a row. Without history it stays a plain random pick.
+// The deck: a card answered wrong goes back into a queue and becomes due again
+// after two more draws, so it comes back inside the same round instead of
+// disappearing. A round may not close while one of its cards is still due.
+const deckQ: { k: string; n: number }[] = [];
+function deckEnq(k: string) {
+    if (!k) return;
+    const hit = deckQ.find(e => e.k === k);
+    if (hit) { hit.n = 2; return; }
+    deckQ.push({ k, n: 2 });
+}
+function deckDue() { return deckQ.some(e => e.n <= 0); }
+function deckTake<T>(key: (t: T) => string, pool: T[]): T | null {
+    for (let i = deckQ.length - 1; i >= 0; i--) {
+        const e = deckQ[i];
+        if (e.n > 0) continue;
+        const hit = pool.find(t => key(t) === e.k) ?? null;
+        deckQ.splice(i, 1);
+        if (hit) return hit;
+    }
+    return null;
+}
+
 function pickAdaptive<T>(pool: T[], key: (t: T) => string, progress: Progress | undefined, last: string | null): T {
+    for (const e of deckQ) e.n--;
+    const due = deckTake(key, pool);
+    if (due) return due;
     let cand = pool;
     if (progress && pool.length > 3) {
         const sorted = [...pool].sort((a, b) => rightOf(progress, key(a)) - rightOf(progress, key(b)));
@@ -495,12 +521,12 @@ function CorrectionPanel({ picked, correct, explanation, onHear, onRetry, onNext
     const wrong = picked !== undefined && picked !== null;
     return <div className="hlg-center hlg-correction" role="status">
         {wrong && <Paragraph><b>Deine Wahl:</b> {picked}</Paragraph>}
-        {wrong && <Paragraph><b>\u2713 Richtig ist:</b> {correct}</Paragraph>}
+        {wrong && <Paragraph><b>✓ Richtig ist:</b> {correct}</Paragraph>}
         {!wrong && <Paragraph>{correct}</Paragraph>}
         {explanation && <Paragraph>{explanation}</Paragraph>}
-        {wrong && onHear && <FileButton variant="secondary" compact onClick={onHear}>Richtiges Wort anh\u00f6ren</FileButton>}
+        {wrong && onHear && <FileButton variant="secondary" compact onClick={onHear}>Richtiges Wort anhören</FileButton>}
         {wrong && onRetry
-            ? <FileButton onClick={onRetry}>Noch einmal w\u00e4hlen</FileButton>
+            ? <FileButton onClick={onRetry}>Noch einmal wählen</FileButton>
             : onNext ? <FileButton variant="primary" onClick={onNext}>Weiter</FileButton> : null}
     </div>;
 }
@@ -539,7 +565,8 @@ function LetterQuiz({ letters, mark, onDone, excludeClips, rounds = 1, hard = fa
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -554,6 +581,7 @@ function LetterQuiz({ letters, mark, onDone, excludeClips, rounds = 1, hard = fa
                     if (quiz.picked) return;
                     const ok = o.glyph === quiz.target.glyph;
                     mark('L:' + quiz.target.glyph, ok);
+                    if (!ok) deckEnq('L:' + quiz.target.glyph);
                     setQuiz({ ...quiz, picked: o.glyph });
                     if (ok) play(quiz.target.clip);
                 }} />)}
@@ -592,7 +620,8 @@ function PictureQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = fals
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -607,6 +636,7 @@ function PictureQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = fals
                     if (quiz.picked) return;
                     const ok = o.he === quiz.target.he;
                     if(!speakRequired||!ok)mark('P:' + quiz.target.he, ok);
+                    if (!ok) deckEnq('P:' + quiz.target.he);
                     setQuiz({ ...quiz, picked: o.he });
                 }} />)}
         </div>
@@ -644,7 +674,8 @@ function ReadQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = false, 
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -660,6 +691,7 @@ function ReadQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = false, 
                     // R: = read without hearing the answer first; RA: = read with audio help.
                     // Both count as practice exposure; only unassisted reads may ever count as decoding.
                     mark(quiz.heard ? 'RA:' + quiz.target.he : 'R:' + quiz.target.he, ok);
+                    if (!ok) deckEnq('R:' + quiz.target.he);
                     setQuiz({ ...quiz, picked: o.he });
                     if (ok) play(quiz.target.clip);
                 }} />)}
@@ -697,7 +729,8 @@ function WordQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = false, 
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -710,6 +743,7 @@ function WordQuiz({ words, mark, onDone, fixedTarget, rounds = 1, hard = false, 
                     if (quiz.picked) return;
                     const ok = o.he === quiz.target.he;
                     mark('W:' + quiz.target.he, ok);
+                    if (!ok) deckEnq('W:' + quiz.target.he);
                     setQuiz({ ...quiz, picked: o.he });
                     if (ok) play(quiz.target.clip);
                 }} />)}
@@ -1144,7 +1178,8 @@ function PhraseListenQuiz({ phrases, mark, onDone, fixedTarget, rounds = 1, prog
     const speakWord=quiz.target.words.find(canCheckWord) ?? quiz.target.words[0];
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -1191,7 +1226,8 @@ function PhraseReadQuiz({ phrases, mark, onDone, fixedTarget, rounds = 1, progre
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     return <>
@@ -1245,7 +1281,8 @@ function PhraseBuildQuiz({ phrases, words, mark, onDone, fixedTarget, rounds = 1
     const [round, setRound] = useState(0);
     const goNext = () => {
         if (!onDone) { next(); return; }
-        if (round + 1 >= rounds) { onDone(); return; }
+        // A card is still due: the round keeps going until every card came back right.
+        if (round + 1 >= rounds && !deckDue()) { onDone(); return; }
         setRound(round + 1); next();
     };
     const tap = (w: Word) => {
@@ -1900,8 +1937,145 @@ const AREAS: { id: AreaId; label: string; emoji: string; hint: string; need: num
     { id: 'pairs', label: 'Zwillinge', emoji: '👯', hint: 'wer ist wer?', need: 2 },
 ];
 
+// ---------- Picknick im Zauberwald ----------
+// A microphone-free side game with its own three picnic words: find the letter
+// that stands rightmost in a word (Hebrew reads right to left), or find the word
+// that starts with a letter. It touches no lesson progress, and the two bigger
+// standalone games (Buchstaben-Werkstatt, Buchstabenspur) are linked from here.
+
+const PICNIC_WORDS: Word[] = [
+    { he: 'לֶחֶם', translit: 'lechem', gloss: 'Brot', emoji: '🍞', clip: 'picnic_bread' },
+    { he: 'תַּפּוּז', translit: 'tapuz', gloss: 'Orange', emoji: '🍊', clip: 'picnic_orange' },
+    { he: 'בָּנָנָה', translit: 'banana', gloss: 'Banane', emoji: '🍌', clip: 'picnic_banana' },
+];
+
+// Each picnic letter carries one picnic word of its own and one word from her
+// lesson list, so the second trail never leaves ground she has already met.
+const PICNIC_LETTERS: { glyph: string; label: string; word: Word; transfer: Word }[] = [
+    { glyph: 'ל', label: 'Lamed', word: PICNIC_WORDS[0], transfer: WORDS.lajla },
+    { glyph: 'ת', label: 'Tav', word: PICNIC_WORDS[1], transfer: WORDS.tapuach },
+    { glyph: 'ב', label: 'Bet', word: PICNIC_WORDS[2], transfer: WORDS.bejza },
+    { glyph: 'מ', label: 'Mem', word: WORDS.majim, transfer: WORDS.melech },
+];
+
+function HebrewGlyph({ text }: { text: string }) {
+    return <b lang="he" dir="rtl">{text}</b>;
+}
+
+// "לֶחֶם beginnt mit ל." The first letter of a pointed Hebrew word is the base
+// letter plus its points, so compare the base letter only.
+function StartsWith({ word, glyph }: { word: string; glyph: string }) {
+    const first = word.match(/^.\p{M}*/u)?.[0] ?? '';
+    const bare = first.normalize('NFD').replace(/\p{M}/gu, '');
+    return bare === glyph
+        ? <><span dir="rtl" lang="he"><mark>{first}</mark>{word.slice(first.length)}</span> beginnt mit <HebrewGlyph text={glyph}/>.</>
+        : <><HebrewGlyph text={glyph}/> gehört zu <HebrewGlyph text={word}/>.</>;
+}
+
+function PicnicTile({ text, onPress, state }: { text: string; onPress: () => void; state?: 'idle' | 'right' | 'wrong' }) {
+    return <button className={`hlg-tile hlg-tile-big${state && state !== 'idle' ? ' hlg-' + state : ''}`}
+        onClick={onPress} dir="rtl" lang="he">{text}</button>;
+}
+
+function PicnicTrail({ mode, onBack }: { mode: 'shape' | 'word'; onBack: () => void }) {
+    const [started, setStarted] = useState(false);
+    const [round, setRound] = useState(0);
+    const [picked, setPicked] = useState<string | null>(null);
+    const [wasWrong, setWasWrong] = useState(false);
+    const card = PICNIC_LETTERS[round];
+    const options = useMemo(() => {
+        const me = PICNIC_LETTERS[round];
+        if (!me) return [];
+        const rest = PICNIC_LETTERS.filter(l => l !== me);
+        const four = mode === 'shape' ? [me, ...rest.slice(0, 2)] : [me, ...rest.slice(-2)];
+        return four.map((_, i) => four[(i + round + 1) % four.length]);
+    }, [round, mode]);
+
+    if (!started) return <>
+        <Paragraph>{mode === 'shape'
+            ? 'Tippe eine Karte an. Schau, wie der Buchstabe im Wort aussieht.'
+            : 'Gesucht ist immer der erste Buchstabe. Du findest ihn rechts im hebräischen Wort.'}</Paragraph>
+        <div className="picnic-study">
+            {PICNIC_LETTERS.map(l => <button className="picnic-study-card" key={l.glyph} onClick={() => play(l.word.clip)}>
+                <HebrewGlyph text={l.glyph}/>
+                <span>{l.label}</span>
+                <span><StartsWith word={l.word.he} glyph={l.glyph}/></span>
+                <small>{l.word.gloss} · ▶</small>
+            </button>)}
+        </div>
+        <div className="hlg-center"><FileButton variant="primary" onClick={() => setStarted(true)}>Losspielen</FileButton></div>
+    </>;
+
+    if (!card) return <>
+        <Paragraph><b>Vier Buchstaben gefunden!</b> Hebräische Wörter fangen rechts an.</Paragraph>
+        <div className="hlg-center">
+            <FileButton onClick={() => { setRound(0); setPicked(null); setWasWrong(false); setStarted(false); }}>Noch einmal spielen</FileButton>
+            <FileButton variant="primary" onClick={onBack}>Zum Picknick</FileButton>
+        </div>
+    </>;
+
+    const target = mode === 'shape' ? card.word : card.transfer;
+    const correct = picked === card.glyph;
+    const pickedOption = options.find(o => o.glyph === picked);
+    const explanation = <><StartsWith word={target.he} glyph={card.glyph}/> Der Buchstabe heißt {card.label}. Das Wort heißt {target.gloss}.</>;
+    const nextRound = () => { setPicked(null); setWasWrong(false); setRound(r => r + 1); };
+
+    return <div className="picnic-round">
+        <Caption>Runde {round + 1} von {PICNIC_LETTERS.length}</Caption>
+        {mode === 'shape' ? <>
+            <Paragraph><b>Welcher Buchstabe steht ganz rechts?</b></Paragraph>
+            <p className="picnic-target"><HebrewGlyph text={target.he}/></p>
+            <div className="hlg-center"><FileButton compact onClick={() => play(target.clip)}>Wort anhören</FileButton></div>
+        </> : <>
+            <Paragraph><b>Welches Wort beginnt mit <HebrewGlyph text={card.glyph}/> ({card.label})?</b></Paragraph>
+            <Caption>Schau auf den ersten Buchstaben rechts.</Caption>
+        </>}
+        <div className="picnic-options">
+            {options.map(o => <PicnicTile key={o.glyph}
+                text={mode === 'shape' ? o.glyph : o.transfer.he}
+                state={picked ? (o.glyph === card.glyph ? 'right' : o.glyph === picked ? 'wrong' : 'idle') : 'idle'}
+                onPress={() => {
+                    if (picked) return;
+                    setPicked(o.glyph);
+                    if (o.glyph !== card.glyph) setWasWrong(true);
+                }}/>)}
+        </div>
+        {picked && (correct
+            ? <Paragraph><b>{wasWrong ? 'Jetzt gefunden!' : 'Gefunden!'}</b> {explanation}</Paragraph>
+            : <CorrectionPanel
+                picked={<HebrewGlyph text={mode === 'shape' ? picked : pickedOption?.transfer.he ?? ''}/>}
+                correct={<HebrewGlyph text={mode === 'shape' ? card.glyph : target.he}/>}
+                explanation={explanation}
+                onHear={() => play(target.clip)}/>)}
+        {picked && <div className="hlg-center">{correct
+            ? <FileButton variant="primary" onClick={nextRound}>Weiter</FileButton>
+            : <FileButton variant="primary" onClick={() => setPicked(null)}>Noch einmal wählen</FileButton>}</div>}
+    </div>;
+}
+
+export function Picnic({ onHome }: { onHome: () => void }) {
+    const [mode, setMode] = useState<'menu' | 'shape' | 'word'>('menu');
+    const label = mode === 'shape' ? 'Spur 1 · Buchstaben finden' : mode === 'word' ? 'Spur 2 · Wörter suchen' : 'Picknick im Zauberwald';
+    return <Group label={label} heading>
+        <div className="hlg-center">
+            <FileButton compact variant="ghost" onClick={mode === 'menu' ? onHome : () => setMode('menu')}>{mode === 'menu' ? 'Zurück zum Spiel' : 'Zurück zum Picknick'}</FileButton>
+        </div>
+        {mode === 'menu' ? <>
+            <img className="picnic-banner" src={PICNIC_BANNER} alt="Cremefarbenes Einhorn mit rosa Mähne und einem Picknickkorb im Wald"/>
+            <Paragraph>Hilf dem Einhorn, Buchstaben und Wörter für sein Picknick zu finden.</Paragraph>
+            <div className="picnic-menu">
+                <FileButton variant="primary" onClick={() => setMode('shape')}>Spur 1 · Buchstaben finden</FileButton>
+                <FileButton onClick={() => setMode('word')}>Spur 2 · Wörter suchen</FileButton>
+                <a className="local-btn local-secondary" href="./buchstaben-werkstatt.html" style={{ textAlign: 'center', textDecoration: 'none' }}>Die Buchstaben-Werkstatt</a>
+                <a className="local-btn local-secondary" href="./buchstabenspur.html" style={{ textAlign: 'center', textDecoration: 'none' }}>Die Buchstabenspur</a>
+            </div>
+            <Caption>Beide Spiele funktionieren ohne Mikrofon. Dein Lernfortschritt bleibt unverändert.</Caption>
+        </> : <PicnicTrail key={mode} mode={mode} onBack={() => setMode('menu')}/>}
+    </Group>;
+}
+
 export function App() {
-    const [view, setView] = useState<'home' | 'lesson' | 'world' | 'parents'>('home');
+    const [view, setView] = useState<'home' | 'lesson' | 'world' | 'parents' | 'picnic'>('home');
     // Identity of the stop being played is captured at lesson start: passing its test advances `stop`
     // while the close screen is still up, and the close must keep the completed stop's name, not the next one.
     const [lessonLevel, setLessonLevel] = useState<number | null>(null);
@@ -1966,16 +2140,17 @@ export function App() {
         {view === 'home' && <>
             <div className="hlg-today">
                 <h2 className="adv-home-label">Dein Weg</h2>
+                <div className="hlg-center">
+                    <FileButton variant="primary" onClick={() => setView('picnic')}>Picknick im Zauberwald</FileButton>
+                </div>
                 {allPassed ? <>
                     <div className="hlg-center hlg-start-top">
                         <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(true); setView('lesson'); }}>▶ Wiederholung starten</FileButton>
                     </div>
                     {lessonsLeft <= 0 && <Paragraph><b>Alles geschafft! 🌟</b> Du hast alle sieben Lektionen bestanden. Wiederholen kostet keine Tages-Lektion - du kannst so oft üben, wie du magst. In deiner Welt kannst du spielen, so oft du willst.</Paragraph>}
-                </> : lessonsLeft > 0 ? <div className="hlg-center hlg-start-top">
+                </> : <div className="hlg-center hlg-start-top">
                     <FileButton variant="primary" onClick={() => { setLessonLevel(stop); setLessonReview(false); setView('lesson'); }}>{stop === SENTENCE_STOP ? '▶ Erste Sätze starten' : '▶ Heutige Lektion starten'}</FileButton>
-                </div> : <>
-                    <Paragraph><b>Heute geschafft! 🌟</b> Morgen wartet schon die nächste Lektion auf dich. In deiner Welt kannst du spielen, so oft du willst.</Paragraph>
-                </>}
+                </div>}
                 <details className="hlg-chapter-picker">
                     <summary>Anderes Kapitel ausprobieren</summary>
                     <Caption>Spring zu einem Kapitel und übe. Hier ändert sich dein Spielstand nicht.</Caption>
@@ -1994,9 +2169,9 @@ export function App() {
                         const locked = i > 0 && !tests[i - 1]?.passed;
                         const isNext = i === stop && !allPassed && lessonsLeft > 0;
                         return <div key={i} className={`hlg-node${locked ? ' hlg-locked' : ''}${passed ? ' hlg-done' : ''}${isNext ? ' hlg-next' : ''}`}>
-                            <span className="hlg-node-emoji"><AdventureIcon name={locked ? 'lock' : passed ? 'done' : 'compass'}/></span>
+                            <span className="hlg-node-emoji"><AdventureIcon name={passed ? 'done' : 'compass'}/></span>
                             <span className="hlg-node-name">{lv.name}{isNext && <span className="hlg-next-badge">deine Lektion</span>}{allPassed && i === stop && lessonsLeft > 0 && <span className="hlg-next-badge">Wiederholung</span>}</span>
-                            <span className="hlg-node-sub">{passed ? 'Prüfung bestanden' : locked ? 'kommt danach' : allPassed ? 'Wiederholen' : lessonsLeft > 0 ? 'heute' : 'morgen'}</span>
+                            <span className="hlg-node-sub">{passed ? 'Gemeistert' : allPassed ? 'Wiederholen' : 'Offen'}</span>
                         </div>;
                     })}
                     {(() => {
@@ -2059,6 +2234,8 @@ export function App() {
             {area === 'syllables' && <Syllables mark={mark} coveredGlyphs={coveredGlyphs} coveredWords={coveredWords} />}
             {area === 'words' && <Words mark={mark} coveredWords={coveredWords} />}
         </>}
+
+        {view === 'picnic' && <Picnic onHome={goHome} />}
 
         {view === 'parents' && <>
             <div className="hlg-center"><FileButton variant="ghost" compact onClick={goHome}>Back</FileButton></div>
