@@ -1,22 +1,24 @@
 {
-  "name": "hebrew-word-practice",
-  "private": true,
-  "version": "2.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "test": "node src/storage.test.mjs && node src/deck.test.mjs",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "typescript": "^5.6.3",
-    "vite": "^5.4.10"
-  }
+    "name": "hebrew-word-practice",
+    "private": true,
+    "version": "2.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "node scripts/release.mjs",
+        "release": "node scripts/release.mjs",
+        "release:check": "node scripts/release.mjs --check",
+        "test": "node src/storage.test.mjs && node src/deck.test.mjs && node scripts/release.mjs --selftest",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1"
+    },
+    "devDependencies": {
+        "@types/react": "^18.3.12",
+        "@types/react-dom": "^18.3.1",
+        "typescript": "^5.6.3",
+        "vite": "^5.4.10"
+    }
 }
